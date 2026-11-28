@@ -3,6 +3,7 @@ package fr.selii0z.emerxld.gameplay;
 import com.mojang.logging.LogUtils;
 import fr.selii0z.emerxld.progression.*;
 import fr.selii0z.emerxld.storage.ProfileLifecycle;
+import fr.selii0z.emerxld.equipment.ProfessionalEquipment;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -71,7 +72,8 @@ public final class ProfessionEvents {
         try {
             ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
             int before = progress.level();
-            progress.grantXp(ExperienceLimiter.allow(player, profession, xp));
+            long enhanced = SkillEffects.enhanceXp(player, profession, progress, xp);
+            progress.grantXp(ExperienceLimiter.allow(player, profession, enhanced));
             if (progress.level() > before) {
                 player.sendSystemMessage(Component.translatable("emerxld.level_up", profession.label(), progress.level()));
             }
@@ -127,8 +129,10 @@ public final class ProfessionEvents {
         ExperienceLimiter.clear(e.getServer());
     }
     private static void onFish(ItemFishedEvent e) {
-        if (!e.isCanceled() && e.getDrops().stream().anyMatch(s -> !s.isEmpty()))
-            award(e.getEntity(), Profession.FISHER, 25);
+        if (e.isCanceled() || !eligible(e.getEntity()) || e.getDrops().stream().noneMatch(s -> !s.isEmpty())) return;
+        ServerPlayer player=(ServerPlayer)e.getEntity();
+        SkillEffects.fishingBonus(player,e.getDrops());
+        award(player, Profession.FISHER, 25);
     }
     private static void onDeath(LivingDeathEvent e) {
         if (e.isCanceled() || !(e.getEntity() instanceof Mob)) return;

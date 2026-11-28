@@ -1,0 +1,5 @@
+# Socle 07 — Professional equipment and first skill effects
+
+75 registered non-stackable auxiliary items (15 professions × 5 tiers), with creative tab, translations, vanilla-derived provisional item models, tooltips and level-gated matching profession XP bonuses while held offhand (+5/10/15/20/25%). No stacking across equipment or bonus to unrelated professions. The items are not yet replacement tools such as usable pickaxes or fishing rods. Survival acquisition, upgrade recipes, unique artwork and advanced equipment effects are pending.
+
+Allocated skill points grant a provisional +0.5% profession XP per point (maximum +20%); fisher's Appât adds a 5% chance per rank to receive an extra fish. The existing anti-abuse XP limiter is applied after bonuses. Most specialized skill effects remain unwired. XP multipliers, probabilities and tier requirements require playtesting. The equipment preview shows the five milestones in the professions interface. No compilation or gameplay validation has been performed.

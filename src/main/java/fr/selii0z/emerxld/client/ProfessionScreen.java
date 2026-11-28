@@ -1,6 +1,8 @@
 package fr.selii0z.emerxld.client;
 
 import fr.selii0z.emerxld.network.ProfileNetwork;
+import fr.selii0z.emerxld.equipment.ProfessionalEquipment;
+import fr.selii0z.emerxld.equipment.EquipmentTier;
 import fr.selii0z.emerxld.progression.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -139,8 +141,14 @@ public final class ProfessionScreen extends Screen {
         text(g,ACTIONS[selected.ordinal()],357,193,WHITE);
         text(g,"SPÉCIALISATIONS",357,216,GOLD);
         for(int i=0;i<3;i++)text(g,"• "+selected.branches().get(i),357,230+i*12,MUTED);
-        text(g,"Points acquis : "+(available?LevelCurve.earnedSkillPoints(level(selected)):"—"),357,277,GREEN);
-        if(available)text(g,level(selected)==200?"Niveau maximum atteint":"Prochain point : niveau "+Math.min(200,(level(selected)/5+1)*5),357,294,MUTED);
+        text(g,"ÉQUIPEMENTS PROFESSIONNELS",357,272,GOLD);
+        for(EquipmentTier tier:EquipmentTier.values()){
+            int x=357+tier.ordinal()*44;
+            boolean unlocked=available&&level(selected)>=tier.level();
+            panel(g,x,285,40,28,unlocked?0xff28543d:PANEL,unlocked?GREEN:EDGE);
+            g.renderItem(ProfessionalEquipment.stack(selected,tier),x+12,287);
+            text(g,Integer.toString(tier.level()),x+12,304,unlocked?GREEN:MUTED);
+        }
     }
     @Override public boolean mouseClicked(double mx,double my,int button) {
         double x=(mx-left())/scale(),y=(my-top())/scale();

@@ -5,11 +5,13 @@ import net.neoforged.bus.api.IEventBus;
 import fr.selii0z.emerxld.storage.ProfileLifecycle;
 import fr.selii0z.emerxld.gameplay.ProfessionEvents;
 import fr.selii0z.emerxld.network.ProfileNetwork;
+import fr.selii0z.emerxld.equipment.ProfessionalEquipment;
 
 @Mod(Emerxld.MOD_ID)
 public final class Emerxld {
     public static final String MOD_ID = "emerxld";
     public Emerxld(IEventBus modBus) {
+        ProfessionalEquipment.register(modBus);
         ProfileLifecycle.register();
         ProfessionEvents.register();
         modBus.addListener(ProfileNetwork::register);
