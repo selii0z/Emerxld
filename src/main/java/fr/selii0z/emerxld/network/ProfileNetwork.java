@@ -29,22 +29,24 @@ public final class ProfileNetwork {
         public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.unit(new Request());
         @Override public Type<Request> type() { return TYPE; }
     }
-    public record Snapshot(boolean available, long[] xp, int[] ranks) implements CustomPacketPayload {
+    public record Snapshot(boolean available, long[] xp, int[] ranks,long[] discoveries) implements CustomPacketPayload {
         public static final Type<Snapshot> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("emerxld","profile_snapshot"));
-        public Snapshot { xp = xp.clone(); if (xp.length != Profession.values().length) throw new IllegalArgumentException("Invalid profile size"); ranks=ranks.clone(); if(ranks.length!=Profession.values().length*SkillCatalog.COUNT) throw new IllegalArgumentException("Invalid rank size"); }
+        public Snapshot { xp = xp.clone(); if (xp.length != Profession.values().length) throw new IllegalArgumentException("Invalid profile size"); ranks=ranks.clone(); if(ranks.length!=Profession.values().length*SkillCatalog.COUNT) throw new IllegalArgumentException("Invalid rank size"); discoveries=discoveries.clone(); if(discoveries.length!=xp.length)throw new IllegalArgumentException("Invalid discoveries size"); }
         @Override public long[] xp() { return xp.clone(); }
         @Override public int[] ranks(){return ranks.clone();}
+        @Override public long[] discoveries(){return discoveries.clone();}
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC = StreamCodec.of(
-            (buf, data) -> { buf.writeBoolean(data.available); for (long value : data.xp) buf.writeVarLong(value); for(int rank:data.ranks)buf.writeByte(rank); },
+            (buf, data) -> { buf.writeBoolean(data.available); for (long value : data.xp) buf.writeVarLong(value); for(int rank:data.ranks)buf.writeByte(rank); for(long mask:data.discoveries)buf.writeVarLong(mask); },
             buf -> { boolean ok = buf.readBoolean(); long[] values = new long[Profession.values().length];
                 for(int i=0;i<values.length;i++) values[i] = Math.clamp(buf.readVarLong(), 0L, LevelCurve.maxXp());
                 int[] ranks=new int[values.length*SkillCatalog.COUNT];
                 for(int i=0;i<ranks.length;i++)ranks[i]=Math.clamp(buf.readUnsignedByte(),0,SkillCatalog.MAX_RANK);
-                return new Snapshot(ok, values,ranks); });
+                long[] discoveries=new long[values.length]; for(int i=0;i<values.length;i++)discoveries[i]=buf.readVarLong()&((1L<<50)-1);
+                return new Snapshot(ok, values,ranks,discoveries); });
         @Override public Type<Snapshot> type() { return TYPE; }
     }
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToServer(Request.TYPE, Request.CODEC, (data, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             long now = player.serverLevel().getGameTime();
@@ -71,15 +73,17 @@ public final class ProfileNetwork {
     private static void send(ServerPlayer player){
         long[] xp=new long[Profession.values().length];
         int[] ranks=new int[xp.length*SkillCatalog.COUNT];
+        long[] discoveries=new long[xp.length];
         boolean ok=true;
         try{
             PlayerProfessions profile=ProfileLifecycle.profile(player);
             for(Profession p:Profession.values()){
                 ProfessionProgress progress=profile.get(p);
                 xp[p.ordinal()]=progress.xp();
+                discoveries[p.ordinal()]=progress.discoveries();
                 System.arraycopy(progress.ranks(),0,ranks,p.ordinal()*SkillCatalog.COUNT,SkillCatalog.COUNT);
             }
         }catch(IOException e){ok=false;}
-        PacketDistributor.sendToPlayer(player,new Snapshot(ok,xp,ranks));
+        PacketDistributor.sendToPlayer(player,new Snapshot(ok,xp,ranks,discoveries));
     }
 }

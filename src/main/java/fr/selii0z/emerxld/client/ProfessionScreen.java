@@ -25,13 +25,14 @@ public final class ProfessionScreen extends Screen {
     private int scroll=0, tab=0, ticks=0;
     private long[] xp = new long[Profession.values().length];
     private boolean received, available, confirmReset;
-    private int branch;
+    private int branch, collectionPage;
+    private long[] discoveries=new long[Profession.values().length];
     private int[] ranks=new int[Profession.values().length*SkillCatalog.COUNT];
     public ProfessionScreen() { super(Component.literal("EMERXLD")); }
     @Override protected void init() { request(); }
     private void request() { if (minecraft != null && minecraft.getConnection()!=null) PacketDistributor.sendToServer(new ProfileNetwork.Request()); }
     @Override public void tick() { if (++ticks % 40 == 0) request(); }
-    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); }
+    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); }
     @Override public boolean isPauseScreen() { return false; }
     private float scale() { return Math.min((width-12f)/W,(height-12f)/H); }
     private float left() { return (width-W*scale())/2f; }
@@ -106,18 +107,25 @@ public final class ProfessionScreen extends Screen {
         g.pose().popPose();
     }
     private void materials(GuiGraphics g){
-        text(g,"RESSOURCES EXCLUSIVES",357,129,GOLD);
-        for(var tier:fr.selii0z.emerxld.materials.MaterialTier.values()){
-            int y=146+tier.ordinal()*49;
-            var stack=fr.selii0z.emerxld.materials.ProfessionMaterials.stack(selected,tier);
-            boolean unlocked=available&&level(selected)>=tier.level();
-            panel(g,351,y,236,44,unlocked?0xff203d2c:PANEL,unlocked?GREEN:EDGE);
-            g.renderItem(stack,358,y+12);
-            text(g,font.plainSubstrByWidth(stack.getHoverName().getString(),198),380,y+7,WHITE);
-            text(g,"Niveau "+tier.level()+" • "+(unlocked?"Découverte possible":"Verrouillé"),380,y+20,unlocked?GREEN:MUTED);
-            text(g,tier.label(),380,y+31,GOLD);
+        long mask=discoveries[selected.ordinal()];
+        int count=Long.bitCount(mask),global=0;
+        for(long m:discoveries)global+=Long.bitCount(m);
+        text(g,available?"COLLECTION : "+count+" / 50":"COLLECTION : —",357,125,GOLD);
+        bar(g,357,139,222,5,available?count/50f:0);
+        text(g,available?"Total : "+global+" / 750":"Total : —",357,149,MUTED);
+        for(int row=0;row<7;row++){
+            int index=collectionPage*7+row;
+            if(index>=50)break;
+            int y=164+row*18;
+            boolean found=available&&(mask&(1L<<index))!=0;
+            panel(g,351,y,236,16,found?0xff28543d:PANEL,found?GREEN:EDGE);
+            String label=fr.selii0z.emerxld.collection.CollectionCatalog.label(selected,index);
+            text(g,font.plainSubstrByWidth(label,204),357,y+4,found?WHITE:MUTED);
+            text(g,found?"+":"-",574,y+4,found?GREEN:MUTED);
         }
-        text(g,"Journal des découvertes à venir",357,299,MUTED);
+        panel(g,351,292,35,19,PANEL,EDGE);text(g,"<",365,298,WHITE);
+        panel(g,552,292,35,19,PANEL,EDGE);text(g,">",566,298,WHITE);
+        text(g,"Page "+(collectionPage+1)+" / 8",439,298,GOLD);
     }
     private int rank(int b,int n){return ranks[selected.ordinal()*SkillCatalog.COUNT+SkillCatalog.index(b,n)];}
     private int remaining(){
@@ -173,7 +181,11 @@ public final class ProfessionScreen extends Screen {
         }
         if(button==0 && x>=LIST_X&&x<LIST_X+LIST_W-8&&y>=LIST_Y&&y<LIST_Y+VISIBLE*ROW){
             int row=(int)(y-LIST_Y)/ROW;
-            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;confirmReset=false;return true;}
+            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;collectionPage=0;confirmReset=false;return true;}
+        }
+        if(button==0&&tab==2&&y>=292&&y<311){
+            if(x>=351&&x<386){collectionPage=Math.max(0,collectionPage-1);return true;}
+            if(x>=552&&x<587){collectionPage=Math.min(7,collectionPage+1);return true;}
         }
         if(button==0&&tab==1&&available&&x>=351&&x<587){
             if(y>=140&&y<160){branch=Math.min(2,(int)(x-351)/79);confirmReset=false;return true;}

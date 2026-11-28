@@ -18,6 +18,7 @@ public final class MaterialDiscovery {
             if(chance<=0||player.getRandom().nextDouble()>=chance)continue;
             ItemStack reward=ProfessionMaterials.stack(p,tier);
             Component name=reward.getHoverName();
+            progress.discover(35+tier.ordinal());
             player.getInventory().add(reward);
             if(!reward.isEmpty())player.drop(reward,false);
             if(tier!=MaterialTier.RARE)

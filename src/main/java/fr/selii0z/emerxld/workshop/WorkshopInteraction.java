@@ -62,6 +62,10 @@ final class WorkshopInteraction {
         // Replace the previous tier in-place, or place the initial gear in the empty main hand.
         player.setItemInHand(InteractionHand.MAIN_HAND,result);
         inv.setChanged();
+        if(!player.isCreative()){
+            progress.discover(38+target.ordinal());
+            progress.discover(43+fr.selii0z.emerxld.quality.CraftSignature.quality(result).ordinal());
+        }
         message(player,"emerxld.workshop.success",result.getHoverName());
         message(player,"emerxld.quality.result",Component.translatable(fr.selii0z.emerxld.quality.CraftSignature.quality(result).translationKey()));
     }

@@ -4,6 +4,7 @@ import java.util.BitSet;
 
 public final class ProfessionProgress {
     private long xp;
+    private long discoveries;
     private final int[] ranks = new int[SkillCatalog.COUNT];
     private final BitSet claimedRewards = new BitSet(LevelCurve.MAX_LEVEL + 1);
     public long xp() { return xp; }
@@ -16,7 +17,7 @@ public final class ProfessionProgress {
         if(branch<0||branch>=SkillCatalog.BRANCHES||node<0||node>=SkillCatalog.PER_BRANCH) return false;
         int i=SkillCatalog.index(branch,node);
         if(availablePoints()<=0||ranks[i]>=SkillCatalog.MAX_RANK|| (node>0&&ranks[i-1]<SkillCatalog.MAX_RANK)) return false;
-        ranks[i]++; return true;
+        ranks[i]++; if(ranks[i]==SkillCatalog.MAX_RANK) discover(20+i); return true;
     }
     public void resetSkills() { java.util.Arrays.fill(ranks,0); }
     public void restoreSkills(int[] saved) {
@@ -35,7 +36,24 @@ public final class ProfessionProgress {
         if (amount < 0) throw new IllegalArgumentException("negative XP");
         long gained = Math.min(amount, LevelCurve.maxXp() - xp);
         xp += gained;
+        refreshMilestones();
         return gained;
+    }
+    public long discoveries(){return discoveries;}
+    public boolean discover(int index){
+        if(index<0||index>=50)throw new IllegalArgumentException("collection index");
+        long bit=1L<<index;
+        boolean fresh=(discoveries&bit)==0;
+        discoveries|=bit;return fresh;
+    }
+    private void refreshMilestones(){
+        for(int i=0;i<level()/10;i++)discover(i);
+    }
+    public void restoreDiscoveries(long mask){
+        if(mask<0||(mask>>>50)!=0)throw new IllegalArgumentException("invalid collection mask");
+        discoveries=mask;
+        refreshMilestones();
+        for(int i=0;i<ranks.length;i++)if(ranks[i]==SkillCatalog.MAX_RANK)discover(20+i);
     }
     public boolean claimReward(int milestone) {
         if (milestone < 1 || milestone > level() || (milestone % 10 != 0 && milestone % 25 != 0)) return false;
@@ -56,5 +74,5 @@ public final class ProfessionProgress {
         claimedRewards.clear();
         claimedRewards.or(validated);
     }
-    public void wipe() { xp = 0; claimedRewards.clear(); resetSkills(); }
+    public void wipe() { xp = 0; claimedRewards.clear(); resetSkills(); discoveries=0; }
 }
