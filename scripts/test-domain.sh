@@ -16,7 +16,7 @@ javac --release 21 -encoding UTF-8 -d "$out" \
   "$tests"/storage/ProfileStoreSmokeTest.java \
   "$tests"/materials/DiscoverySmokeTest.java \
   "$tests"/quality/QualityRollSmokeTest.java
-for test in storage.ProfileStoreSmokeTest storage.ProfileMigrationTest progression.SkillSmokeTest materials.DiscoverySmokeTest quality.QualityRollSmokeTest progression.CollectionSmokeTest progression.RewardSmokeTest progression.DomainVerification equipment.SpecialtyEffectsTest progression.SkillBonusesTest; do
+for test in storage.ProfileStoreSmokeTest storage.ProfileMigrationTest progression.SkillSmokeTest materials.DiscoverySmokeTest quality.QualityRollSmokeTest progression.CollectionSmokeTest progression.RewardSmokeTest progression.DomainVerification equipment.SpecialtyEffectsTest progression.SkillBonusesTest progression.AdvancedSkillsTest; do
   java -cp "$out" "fr.selii0z.emerxld.$test"
   echo "PASS: $test"
 done

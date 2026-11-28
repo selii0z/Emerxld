@@ -29,6 +29,7 @@ public final class PlacementHistory extends SavedData {
     public void markResource(BlockPos pos) {
         if (placedResources.add(pos.asLong())) setDirty();
     }
+    public boolean isPlacedResource(BlockPos pos){return placedResources.contains(pos.asLong());}
     public boolean removeResource(BlockPos pos) {
         boolean found = placedResources.remove(pos.asLong());
         if (found) setDirty();

@@ -59,6 +59,7 @@ public final class ProfessionEvents {
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onLogout);
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onStop);
         BrewingExperience.register();
+        AdvancedHarvest.register();
     }
     static boolean eligible(Entity entity) {
         return entity instanceof ServerPlayer p && !(p instanceof FakePlayer)
@@ -66,8 +67,8 @@ public final class ProfessionEvents {
     }
 
     /** Only trusted server-side actions may call this entry point. */
-    public static void award(Entity entity, Profession profession, long xp) {
-        if (!eligible(entity) || xp <= 0) return;
+    public static long award(Entity entity, Profession profession, long xp) {
+        if (!eligible(entity) || xp <= 0) return 0;
         ServerPlayer player = (ServerPlayer) entity;
         try {
             ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
@@ -79,8 +80,10 @@ public final class ProfessionEvents {
             if (progress.level() > before) {
                 player.sendSystemMessage(Component.translatable("emerxld.level_up", profession.label(), progress.level()));
             }
+            return allowed;
         } catch (IOException e) {
             LOGGER.error("Cannot grant EMERXLD XP for {}", player.getUUID(), e);
+            return 0;
         }
     }
 
@@ -96,17 +99,17 @@ public final class ProfessionEvents {
             int xp = s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE)
                 || s.is(Blocks.EMERALD_ORE) || s.is(Blocks.DEEPSLATE_EMERALD_ORE)
                 || s.is(Blocks.ANCIENT_DEBRIS) ? 50 : 12;
-            award(e.getPlayer(), Profession.MINER, xp);
+            AdvancedHarvest.remember(e,Profession.MINER,award(e.getPlayer(), Profession.MINER, xp));
         } else if (s.is(BlockTags.LOGS)) {
             if (placed) return;
-            award(e.getPlayer(), Profession.LUMBERJACK, 5);
+            AdvancedHarvest.remember(e,Profession.LUMBERJACK,award(e.getPlayer(), Profession.LUMBERJACK, 5));
         } else if (b instanceof CropBlock crop) {
-            if (crop.isMaxAge(s)) award(e.getPlayer(), Profession.FARMER, 5);
+            if (crop.isMaxAge(s)) AdvancedHarvest.remember(e,Profession.FARMER,award(e.getPlayer(), Profession.FARMER, 5));
         } else if (s.is(Blocks.NETHER_WART)) {
-            if (s.getValue(NetherWartBlock.AGE) == 3) award(e.getPlayer(), Profession.FARMER, 8);
+            if (s.getValue(NetherWartBlock.AGE) == 3) AdvancedHarvest.remember(e,Profession.FARMER,award(e.getPlayer(), Profession.FARMER, 8));
         } else if (s.is(HERBS)) {
             if (placed) return;
-            award(e.getPlayer(), Profession.HERBALIST, 3);
+            AdvancedHarvest.remember(e,Profession.HERBALIST,award(e.getPlayer(), Profession.HERBALIST, 3));
         }
     }
     private static void onPlace(BlockEvent.EntityPlaceEvent e) {
@@ -144,8 +147,10 @@ public final class ProfessionEvents {
             award(e.getSource().getEntity(), Profession.HUNTER, 5);
     }
     private static void onBreed(BabyEntitySpawnEvent e) {
-        if (!e.isCanceled() && e.getChild() != null && e.getParentA() instanceof Animal)
-            award(e.getCausedByPlayer(), Profession.BREEDER, 30);
+        if (!e.isCanceled() && e.getChild() != null && e.getParentA() instanceof Animal){
+            long allowed=award(e.getCausedByPlayer(), Profession.BREEDER, 30);
+            if(allowed>0)AdvancedHarvest.rememberBirth(e);
+        }
     }
     private static void onCraft(PlayerEvent.ItemCraftedEvent e) {
         ItemStack stack = e.getCrafting();
