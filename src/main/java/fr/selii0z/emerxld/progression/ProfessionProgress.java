@@ -5,6 +5,7 @@ import java.util.BitSet;
 public final class ProfessionProgress {
     private long xp;
     private long discoveries;
+    private int collectionClaims;
     private final int[] ranks = new int[SkillCatalog.COUNT];
     private final BitSet claimedRewards = new BitSet(LevelCurve.MAX_LEVEL + 1);
     public long xp() { return xp; }
@@ -61,6 +62,27 @@ public final class ProfessionProgress {
         claimedRewards.set(milestone);
         return true;
     }
+    public boolean hasReward(int milestone){return milestone>=1&&milestone<=200&&claimedRewards.get(milestone);}
+    public long rewardMask(){
+        long mask=0; int[] levels=RewardMilestones.levels();
+        for(int i=0;i<levels.length;i++)if(hasReward(levels[i]))mask|=1L<<i;
+        return mask;
+    }
+    public void undoReward(int milestone){if(milestone>=1&&milestone<=200)claimedRewards.clear(milestone);}
+    public int collectionClaims(){return collectionClaims;}
+    public boolean claimCollection(int count){
+        if(count<10||count>50||count%10!=0||Long.bitCount(discoveries)<count)return false;
+        int bit=1<<(count/10-1);
+        if((collectionClaims&bit)!=0)return false;
+        collectionClaims|=bit;return true;
+    }
+    public void undoCollection(int count){if(count>=10&&count<=50&&count%10==0)collectionClaims&=~(1<<(count/10-1));}
+    public void restoreCollectionClaims(int mask){
+        if(mask<0||(mask&~31)!=0)throw new IllegalArgumentException("invalid collection claims");
+        for(int i=0;i<5;i++)if((mask&(1<<i))!=0&&Long.bitCount(discoveries)<(i+1)*10)
+            throw new IllegalArgumentException("unearned collection reward");
+        collectionClaims=mask;
+    }
     public int[] claimedMilestones() { return claimedRewards.stream().toArray(); }
     public void restore(long savedXp, int[] milestones) {
         if (savedXp < 0 || savedXp > LevelCurve.maxXp()) throw new IllegalArgumentException("invalid XP");
@@ -74,5 +96,5 @@ public final class ProfessionProgress {
         claimedRewards.clear();
         claimedRewards.or(validated);
     }
-    public void wipe() { xp = 0; claimedRewards.clear(); resetSkills(); discoveries=0; }
+    public void wipe() { xp = 0; claimedRewards.clear(); resetSkills(); discoveries=0; collectionClaims=0; }
 }

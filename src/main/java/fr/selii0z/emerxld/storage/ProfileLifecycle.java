@@ -36,6 +36,11 @@ public final class ProfileLifecycle {
         if (store == null) throw new IOException("EMERXLD profile store unavailable");
         return store.get(player.getUUID());
     }
+    public static void saveNow(ServerPlayer player) throws IOException {
+        ProfileStore store=STORES.get(player.getServer());
+        if(store==null)throw new IOException("EMERXLD profile store unavailable");
+        store.save(player.getUUID());
+    }
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             try { profile(player); }

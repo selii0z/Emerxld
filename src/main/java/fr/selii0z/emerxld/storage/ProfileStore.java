@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 public final class ProfileStore {
     private final Path directory;
     private final Map<UUID, Entry> loaded = new HashMap<>();
-    private static final String SCHEMA = "3";
+    private static final String SCHEMA = "4";
     private static final class Entry {
         final PlayerProfessions profile;
         Properties saved;
@@ -40,7 +40,7 @@ public final class ProfileStore {
     }
     private static void decode(Properties p, PlayerProfessions profile) {
         String schema = p.getProperty("schema");
-        if (!SCHEMA.equals(schema) && !"2".equals(schema) && !"1".equals(schema)) throw new IllegalArgumentException("unsupported schema");
+        if (!SCHEMA.equals(schema) && !"3".equals(schema) && !"2".equals(schema) && !"1".equals(schema)) throw new IllegalArgumentException("unsupported schema");
         for (Profession profession : Profession.values()) {
             String prefix = profession.id() + ".";
             String xp = p.getProperty(prefix + "xp");
@@ -56,8 +56,11 @@ public final class ProfileStore {
                 progress.restoreSkills(Arrays.stream(ranks.split(",",-1)).mapToInt(Integer::parseInt).toArray());
             }
             String discoveries=p.getProperty(prefix+"discoveries");
-            if(SCHEMA.equals(schema)&&discoveries==null)throw new IllegalArgumentException("missing discoveries");
+            if((SCHEMA.equals(schema)||"3".equals(schema))&&discoveries==null)throw new IllegalArgumentException("missing discoveries");
             progress.restoreDiscoveries(discoveries==null?0:Long.parseLong(discoveries));
+            String collectionClaims=p.getProperty(prefix+"collectionClaims");
+            if(SCHEMA.equals(schema)&&collectionClaims==null)throw new IllegalArgumentException("missing collection claims");
+            progress.restoreCollectionClaims(collectionClaims==null?0:Integer.parseInt(collectionClaims));
         }
     }
     private static Properties encode(PlayerProfessions profile) {
@@ -68,6 +71,7 @@ public final class ProfileStore {
             String prefix = profession.id() + ".";
             p.setProperty(prefix + "xp", Long.toString(progress.xp()));
             p.setProperty(prefix+"discoveries",Long.toString(progress.discoveries()));
+            p.setProperty(prefix+"collectionClaims",Integer.toString(progress.collectionClaims()));
             p.setProperty(prefix + "skills", Arrays.stream(progress.ranks()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
             p.setProperty(prefix + "claimed", Arrays.stream(progress.claimedMilestones())
                 .mapToObj(Integer::toString).collect(Collectors.joining(",")));

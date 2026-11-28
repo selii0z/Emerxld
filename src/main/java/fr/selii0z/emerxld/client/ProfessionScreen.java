@@ -25,14 +25,16 @@ public final class ProfessionScreen extends Screen {
     private int scroll=0, tab=0, ticks=0;
     private long[] xp = new long[Profession.values().length];
     private boolean received, available, confirmReset;
-    private int branch, collectionPage;
+    private int branch, collectionPage,rewardPage;
+    private long[] rewardMasks=new long[Profession.values().length];
+    private int[] collectionClaims=new int[Profession.values().length];
     private long[] discoveries=new long[Profession.values().length];
     private int[] ranks=new int[Profession.values().length*SkillCatalog.COUNT];
     public ProfessionScreen() { super(Component.literal("EMERXLD")); }
     @Override protected void init() { request(); }
     private void request() { if (minecraft != null && minecraft.getConnection()!=null) PacketDistributor.sendToServer(new ProfileNetwork.Request()); }
     @Override public void tick() { if (++ticks % 40 == 0) request(); }
-    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); }
+    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); rewardMasks=snapshot.rewardMasks(); collectionClaims=snapshot.collectionClaims(); }
     @Override public boolean isPauseScreen() { return false; }
     private float scale() { return Math.min((width-12f)/W,(height-12f)/H); }
     private float left() { return (width-W*scale())/2f; }
@@ -63,7 +65,7 @@ public final class ProfessionScreen extends Screen {
         text(g,"EMERXLD",0,0,GREEN); g.pose().popPose();
         text(g,"THE ART OF MASTERY",43,40,GOLD);
         text(g,received&&available ? "Maîtrise globale : "+total()+" / 3000" : received ? "Profil indisponible" : "Chargement du profil...",397,21,MUTED);
-        if(available)text(g,mastered()+" / 15 métiers maîtrisés",397,38,GOLD);
+        if(available)text(g,font.plainSubstrByWidth(RewardMilestones.title(mastered()),185),397,38,GOLD);
         for(int i=0;i<TABS.length;i++){
             int y=70+i*29;
             panel(g,7,y,106,25,tab==i?0xff28543d:PANEL,tab==i?GREEN:EDGE);
@@ -99,12 +101,35 @@ public final class ProfessionScreen extends Screen {
         if(tab==0) detail(g);
         else if(tab==1) skills(g);
         else if(tab==2) materials(g);
+        else if(tab==3) rewards(g);
         else {
             text(g,TABS[tab].toUpperCase(java.util.Locale.ROOT),357,132,GOLD);
             text(g,"Module en développement",357,153,MUTED);
         }
         text(g,"Échap : fermer",510,317,MUTED);
         g.pose().popPose();
+    }
+    private void rewards(GuiGraphics g){
+        text(g,"RÉCOMPENSES À RÉCUPÉRER",357,125,GOLD);
+        int[] levels=RewardMilestones.levels();
+        int total=levels.length+5;
+        for(int row=0;row<8;row++){
+            int index=rewardPage*8+row;
+            if(index>=total)break;
+            boolean collection=index>=levels.length;
+            int value=collection?(index-levels.length+1)*10:levels[index];
+            boolean claimed=collection?(collectionClaims[selected.ordinal()]&(1<<(value/10-1)))!=0:(rewardMasks[selected.ordinal()]&(1L<<index))!=0;
+            boolean ready=available&&!claimed&&(collection?Long.bitCount(discoveries[selected.ordinal()])>=value:level(selected)>=value);
+            int y=140+row*18;
+            panel(g,351,y,236,16,ready?0xff28543d:PANEL,ready?GREEN:EDGE);
+            text(g,(collection?"Collection ":"Niveau ")+value,357,y+4,WHITE);
+            var stacks=fr.selii0z.emerxld.rewards.RewardCatalog.items(selected,value,collection);
+            if(!stacks.isEmpty())g.renderItem(stacks.getFirst(),455,y);
+            text(g,!available?"—":claimed?"Reçu":ready?"Récupérer":"Bloqué",510,y+4,ready?GREEN:MUTED);
+        }
+        panel(g,351,292,35,19,PANEL,EDGE);text(g,"<",365,298,WHITE);
+        panel(g,552,292,35,19,PANEL,EDGE);text(g,">",566,298,WHITE);
+        text(g,"Page "+(rewardPage+1)+" / "+((total+7)/8),439,298,GOLD);
     }
     private void materials(GuiGraphics g){
         long mask=discoveries[selected.ordinal()];
@@ -181,7 +206,26 @@ public final class ProfessionScreen extends Screen {
         }
         if(button==0 && x>=LIST_X&&x<LIST_X+LIST_W-8&&y>=LIST_Y&&y<LIST_Y+VISIBLE*ROW){
             int row=(int)(y-LIST_Y)/ROW;
-            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;collectionPage=0;confirmReset=false;return true;}
+            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;collectionPage=0;rewardPage=0;confirmReset=false;return true;}
+        }
+        if(button==0&&tab==3&&x>=351&&x<587){
+            int[] levels=RewardMilestones.levels();
+            if(y>=292&&y<311){
+                if(x<386)rewardPage=Math.max(0,rewardPage-1);
+                else if(x>=552)rewardPage=Math.min((levels.length+4)/8,rewardPage+1);
+                return true;
+            }
+            if(available&&y>=140&&y<284){
+                int index=rewardPage*8+(int)(y-140)/18;
+                if(index<levels.length+5&&(y-140)%18<16){
+                    boolean c=index>=levels.length;
+                    int v=c?(index-levels.length+1)*10:levels[index];
+                    boolean claimed=c?(collectionClaims[selected.ordinal()]&(1<<(v/10-1)))!=0:(rewardMasks[selected.ordinal()]&(1L<<index))!=0;
+                    if(!claimed&&(c?Long.bitCount(discoveries[selected.ordinal()])>=v:level(selected)>=v))
+                        PacketDistributor.sendToServer(new ProfileNetwork.RewardAction(selected.ordinal(),v,c));
+                }
+                return true;
+            }
         }
         if(button==0&&tab==2&&y>=292&&y<311){
             if(x>=351&&x<386){collectionPage=Math.max(0,collectionPage-1);return true;}
