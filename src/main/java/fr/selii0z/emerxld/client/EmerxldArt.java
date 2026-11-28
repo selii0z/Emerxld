@@ -38,7 +38,12 @@ final class EmerxldArt{
     }
     static void banner(GuiGraphics g,int x,int y,int w,int h){draw(g,BANNER,x,y,w,h,2336,208);}
     static void logo(GuiGraphics g,int x,int y,int size){draw(g,LOGO,x,y,size,size,128,128);}
-    static void profession(GuiGraphics g,Profession p,int x,int y,int w,int h){draw(g,SCENES[p.ordinal()],x,y,w,h,936,184);}
+    static void profession(GuiGraphics g,Profession p,int x,int y,int w,int h){scene(g,SCENES[p.ordinal()],x,y,w,h);}
     static void icon(GuiGraphics g,Profession p,int x,int y,int size){draw(g,ICONS[p.ordinal()],x,y,size,size,16,16);}
-    static void nav(GuiGraphics g,int i,int x,int y,int size){draw(g,NAV[i],x,y,size,size,64,64);}
+    static void nav(GuiGraphics g,int i,int x,int y,int w,int h){scene(g,NAV[i],x,y,w,h);}
+    private static void scene(GuiGraphics g,ResourceLocation id,int x,int y,int w,int h){
+        int sw=Math.min(384,Math.max(1,Math.round(144f*w/h)));
+        int sh=Math.min(144,Math.max(1,Math.round(384f*h/w)));
+        g.blit(id,x,y,w,h,(384-sw)/2f,(144-sh)/2f,sw,sh,384,144);
+    }
 }

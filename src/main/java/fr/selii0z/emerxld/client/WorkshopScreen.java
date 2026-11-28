@@ -35,7 +35,7 @@ public final class WorkshopScreen extends Screen{
         panel(g,0,0,W,H,BG,EDGE);panel(g,7,7,546,47,0xff142e21,EDGE);
         EmerxldArt.banner(g,8,8,544,45);
         EmerxldArt.logo(g,14,15,28);
-        EmerxldArt.profession(g,p,238,9,175,43);
+        EmerxldArt.profession(g,p,248,10,151,41);
         text(g,"EMERXLD / ATELIER",49,17,GREEN);text(g,p.label().toUpperCase(Locale.ROOT),49,34,GOLD);
         text(g,"Niveau "+view.level()+" / 200",432,24,WHITE);
         panel(g,7,60,205,244,PANEL,EDGE);text(g,"PALIERS DE FABRICATION",15,68,GOLD);

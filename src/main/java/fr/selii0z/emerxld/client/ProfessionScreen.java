@@ -69,8 +69,8 @@ public final class ProfessionScreen extends Screen {
         for(int i=0;i<TABS.length;i++){
             int y=70+i*29;
             panel(g,7,y,106,25,tab==i?0xff28543d:PANEL,tab==i?GREEN:EDGE);
-            EmerxldArt.nav(g,i,13,y+6,13);
-            text(g,TABS[i],31,y+8,tab==i?WHITE:MUTED);
+            EmerxldArt.nav(g,i,75,y+2,36,21);
+            text(g,TABS[i],13,y+8,tab==i?WHITE:MUTED);
         }
         panel(g,7,252,106,80,PANEL,EDGE);
         text(g,"PROFIL ARTISAN",14,262,GOLD);
@@ -82,11 +82,11 @@ public final class ProfessionScreen extends Screen {
             Profession p=Profession.values()[scroll+row];
             int y=LIST_Y+row*ROW;
             panel(g,LIST_X,y,LIST_W-8,25,p==selected?0xff27523b:0xff1c2e24,p==selected?GREEN:EDGE);
-            EmerxldArt.icon(g,p,LIST_X+3,y+3,19);
-            text(g,p.label(),LIST_X+24,y+4,WHITE);
+            EmerxldArt.profession(g,p,LIST_X+2,y+2,63,21);
+            text(g,p.label(),LIST_X+71,y+4,WHITE);
             String n=available?"Niv. "+level(p):"—";
             text(g,n,LIST_X+200-font.width(n),y+4,MUTED);
-            bar(g,LIST_X+24,y+17,176,3,available?progress(p):0f);
+            bar(g,LIST_X+71,y+17,129,3,available?progress(p):0f);
         }
         int track=VISIBLE*ROW;
         EmerxldArt.panel(g,331,LIST_Y,3,track,0xff0d1712,EDGE);
@@ -96,10 +96,9 @@ public final class ProfessionScreen extends Screen {
         text(g,"Molette : défiler",124,317,MUTED);
         panel(g,345,65,248,267,PANEL,EDGE);
         panel(g,351,71,236,48,0xff203d2c,EDGE);
-        EmerxldArt.profession(g,selected,352,72,234,46);
-        EmerxldArt.icon(g,selected,358,84,20);
-        text(g,selected.label().toUpperCase(java.util.Locale.ROOT),382,81,WHITE);
-        text(g,available?"Niveau "+level(selected)+" / 200":"Niveau —",382,98,GREEN);
+        EmerxldArt.profession(g,selected,463,73,122,44);
+        text(g,selected.label().toUpperCase(java.util.Locale.ROOT),359,81,WHITE);
+        text(g,available?"Niveau "+level(selected)+" / 200":"Niveau —",359,98,GREEN);
         if(tab==0) detail(g);
         else if(tab==1) skills(g);
         else if(tab==2) materials(g);
