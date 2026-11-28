@@ -1,6 +1,6 @@
 package fr.selii0z.emerxld.progression;
 
-/** Provisional curve; tune against measured active play time. */
+/** Stable cumulative level thresholds; balance action XP rather than invalidating saved profiles. */
 public final class LevelCurve {
     public static final int MAX_LEVEL = 200;
     private static final long[] THRESHOLDS = new long[MAX_LEVEL + 1];

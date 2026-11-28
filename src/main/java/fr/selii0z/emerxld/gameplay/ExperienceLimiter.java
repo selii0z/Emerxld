@@ -14,12 +14,7 @@ final class ExperienceLimiter {
         Bucket(long tick, double capacity) { this.tick = tick; remaining = capacity; }
     }
     private static double rate(Profession p) {
-        return switch (p) {
-            case HUNTER -> 30.0;
-            case ARCHITECT -> 15.0;
-            case BLACKSMITH, ARMORER, JEWELER, ENGINEER, COOK, ALCHEMIST, ENCHANTER -> 50.0;
-            default -> 100.0;
-        };
+        return fr.selii0z.emerxld.progression.ProfessionBalance.ratePerSecond(p);
     }
     static long allow(ServerPlayer p, Profession profession, long requested) {
         MinecraftServer server = p.getServer();
