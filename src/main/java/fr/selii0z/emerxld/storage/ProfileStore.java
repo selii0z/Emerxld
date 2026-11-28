@@ -55,6 +55,7 @@ public final class ProfileStore {
                 if(ranks==null) throw new IllegalArgumentException("missing skills");
                 progress.restoreSkills(Arrays.stream(ranks.split(",",-1)).mapToInt(Integer::parseInt).toArray());
             }
+            else progress.resetSkills();
             String discoveries=p.getProperty(prefix+"discoveries");
             if((SCHEMA.equals(schema)||"3".equals(schema))&&discoveries==null)throw new IllegalArgumentException("missing discoveries");
             progress.restoreDiscoveries(discoveries==null?0:Long.parseLong(discoveries));

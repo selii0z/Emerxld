@@ -1,0 +1,2 @@
+# Finalisation 01
+Added an independent Java 21 domain-test job, before the NeoForge build. It checks seven test mains without downloading Minecraft or Gradle dependencies, including a new legacy profile migration and invalid milestone rejection test. Profile restore validates collection level milestones against XP and clears skills when loading schema 1. The CI job and full JAR are not verified yet. Public NeoForge 1.21.1 API docs confirm the referenced brewing and enchantment events in the documented 21.1 series, not necessarily every older patch version.

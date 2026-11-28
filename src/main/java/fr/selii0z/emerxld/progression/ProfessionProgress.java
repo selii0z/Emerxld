@@ -52,6 +52,9 @@ public final class ProfessionProgress {
     }
     public void restoreDiscoveries(long mask){
         if(mask<0||(mask>>>50)!=0)throw new IllegalArgumentException("invalid collection mask");
+        long milestoneMask=(1L<<20)-1;
+        long earnedMilestones=(1L<<(level()/10))-1;
+        if((mask&milestoneMask&~earnedMilestones)!=0)throw new IllegalArgumentException("unearned collection milestone");
         discoveries=mask;
         refreshMilestones();
         for(int i=0;i<ranks.length;i++)if(ranks[i]==SkillCatalog.MAX_RANK)discover(20+i);
