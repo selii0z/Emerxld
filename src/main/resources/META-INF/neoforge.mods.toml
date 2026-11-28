@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="emerxld"
-version="0.1.0-dev"
+version="0.1.1-dev"
 displayName="EMERXLD"
 description="The Art of Mastery — professions and progression."
 [[dependencies.emerxld]]
