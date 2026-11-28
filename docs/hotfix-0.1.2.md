@@ -1,0 +1,2 @@
+# 0.1.2-dev — Compact UI
+Both screens now scale to 80% with the same mouse coordinate mapping. Original rounded nine-slice frames, high-resolution banner, logo and profession art, smooth navigation icons, lighter backdrop. Vanilla font and item sprites retained. Registry IDs, network protocol and gameplay unchanged. 269 textures expected. No SAPHXR assets copied; inspired by its style. Client and server target NeoForge 21.1.249. Visual results and compilation pending CI and in-game verification.

@@ -1,6 +1,6 @@
 # EMERXLD — The Art of Mastery
 
-Minecraft 1.21.1 / NeoForge 21.1.172 / Java 21.
+Minecraft 1.21.1 / NeoForge 21.1.249 / Java 21.
 
 Development alpha. The first implementation covers 15 professions, levels 1–200, skill allocation, resource discoveries, workshop-crafted insignia, craft quality and signatures, collections, rewards, rankings and profile reset. Most specialized skill effects, actual professional tools, final artwork, balance and modpack integration remain to be implemented.
 

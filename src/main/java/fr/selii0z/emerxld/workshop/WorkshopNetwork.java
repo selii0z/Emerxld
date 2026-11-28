@@ -71,7 +71,9 @@ public final class WorkshopNetwork{
         }
         if(now-s.sent()<3)return;
         SESSIONS.remove(p);
-        if(a.craft()&&ItemStack.matches(s.main(),p.getMainHandItem())&&ItemStack.matches(s.off(),p.getOffhandItem())){
+        if(a.craft()&&(!ItemStack.matches(s.main(),p.getMainHandItem())||!ItemStack.matches(s.off(),p.getOffhandItem()))){
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("EMERXLD — Objet en main modifié. Vérifie la nouvelle recette."));
+        }else if(a.craft()){
             View current=describe(p,s.profession(),false,s.nonce());
             if(current.ready())WorkshopInteraction.execute(p,s.profession());
         }

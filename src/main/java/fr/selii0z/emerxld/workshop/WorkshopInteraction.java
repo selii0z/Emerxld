@@ -47,6 +47,8 @@ final class WorkshopInteraction {
         }else if(tool!=null){
             if(tool.profession()!=profession){message(player,"emerxld.workshop.wrong");return;}
             next=tool.tier().ordinal()+1;
+        }else if(!held.isEmpty()){
+            message(player,"emerxld.workshop.wrong");return;
         }
         if(next>=EquipmentTier.values().length){message(player,"emerxld.workshop.maximum");return;}
         EquipmentTier target=EquipmentTier.values()[next];

@@ -55,7 +55,9 @@ final class AdvancedHarvest {
         if(q==null)return;
         for(int i=0,n=Math.min(32,q.size());i<n;i++){
             Runnable job=q.pollFirst();
-            if(job!=null)job.run();
+            if(job!=null)try{job.run();}catch(RuntimeException ex){
+                com.mojang.logging.LogUtils.getLogger().error("EMERXLD deferred harvest action failed",ex);
+            }
         }
     }
     private static void stop(ServerStoppingEvent e){
@@ -126,9 +128,9 @@ final class AdvancedHarvest {
         BlockSnapshot snapshot=BlockSnapshot.create(level.dimension(),level,pos,3);
         if(!level.setBlock(pos,young,3))return;
         if(EventHooks.onBlockPlace(p,snapshot,Direction.UP)){
-            snapshot.restore(true,false);return;
+            snapshot.restore(3);return;
         }
-        if(!inv.getItem(slot).is(seed)){snapshot.restore(true,false);return;}
+        if(!inv.getItem(slot).is(seed)){snapshot.restore(3);return;}
         inv.getItem(slot).shrink(1);inv.setChanged();
     }
     private static void fell(ServerPlayer p,BreakToken token,int limit){

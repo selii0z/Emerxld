@@ -61,7 +61,7 @@ public final class ProfessionalTools {
     }
     public static Definition definition(ItemStack s){
         if(s.isEmpty())return null;
-        for(var e:TOOLS.entrySet())if(s.is(e.getValue().get()))return e.getKey();
+        for(var e:TOOLS.entrySet())if(e.getValue().isBound()&&s.is(e.getValue().get()))return e.getKey();
         return null;
     }
     public static boolean matchesConversion(Profession p,ItemStack base){

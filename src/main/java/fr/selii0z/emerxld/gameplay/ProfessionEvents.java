@@ -142,8 +142,7 @@ public final class ProfessionEvents {
     private static void onFish(ItemFishedEvent e) {
         if (e.isCanceled() || !eligible(e.getEntity()) || e.getDrops().stream().noneMatch(s -> !s.isEmpty())) return;
         ServerPlayer player=(ServerPlayer)e.getEntity();
-        SkillEffects.fishingBonus(player,e.getDrops());
-        award(player, Profession.FISHER, 25);
+        if(award(player, Profession.FISHER, 25)>0)SkillEffects.fishingBonus(player,e.getDrops());
     }
     private static void onDeath(LivingDeathEvent e) {
         if (e.isCanceled() || !(e.getEntity() instanceof Mob)) return;

@@ -1,0 +1,5 @@
+# Alpha validation 03
+
+The previous workflow file had been corrupted by replacement-string expansion around shell regex patterns. Replaced the complete workflow, rather than applying a regex patch. Restores a single artifact upload, valid shell commands, push and PR event triggers, manual dispatch, and build diagnostics. 
+
+Local environment on 2026-11-28: Java 21.0.12.1 available, Gradle not on PATH. git ls-remote and curl to NeoForge Maven both failed DNS resolution. WorkshopPreviewTest passed locally with manually copied Java sources from 7b74a04948b26587af5bbf169d2d055bc07695ba: 1,400 level/floor combinations, 2,800 distributions including conversion. No full checkout or compilation performed. Head and PR merge commit workflow queries both returned no runs. The PR remains a validation candidate, not an approved release.
