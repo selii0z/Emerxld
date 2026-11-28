@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/shears"
+    "layer0": "emerxld:item/herbalist_tool_legendary"
   }
 }

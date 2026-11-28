@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/diamond_axe"
+    "layer0": "emerxld:item/lumberjack_tool_professional"
   }
 }

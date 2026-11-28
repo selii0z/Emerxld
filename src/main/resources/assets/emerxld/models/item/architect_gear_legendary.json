@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/brick"
+    "layer0": "emerxld:item/architect_gear_legendary"
   }
 }

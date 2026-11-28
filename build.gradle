@@ -39,3 +39,19 @@ smokeClasses.each { className ->
     smoke.configure { dependsOn testTask }
 }
 tasks.named('check') { dependsOn smoke }
+
+ // Deterministic textures compiled with the same Java 21 toolchain; no Python or external assets.
+def textureOutput = layout.buildDirectory.dir('generated/emerxldTextures')
+def textureGenerator = tasks.register('generateEmerxldTextures', Exec) {
+    inputs.file(layout.projectDirectory.file('scripts/GenerateTextures.java'))
+    outputs.dir(textureOutput)
+    def launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    doFirst {
+        delete(textureOutput.get().asFile)
+        commandLine launcher.get().executablePath.asFile.absolutePath, '-Djava.awt.headless=true',
+            layout.projectDirectory.file('scripts/GenerateTextures.java').asFile.absolutePath,
+            textureOutput.get().asFile.absolutePath
+    }
+}
+sourceSets.main.resources.srcDir(textureOutput)
+tasks.named('processResources') { dependsOn textureGenerator }

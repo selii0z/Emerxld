@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/iron_axe"
+    "layer0": "emerxld:item/lumberjack_gear_expert"
   }
 }

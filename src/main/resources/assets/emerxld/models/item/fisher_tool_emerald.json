@@ -1,3 +1,6 @@
 {
-  "parent": "minecraft:item/fishing_rod"
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "emerxld:item/fisher_tool_emerald"
+  }
 }

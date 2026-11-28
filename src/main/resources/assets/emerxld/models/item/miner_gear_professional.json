@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/diamond_pickaxe"
+    "layer0": "emerxld:item/miner_gear_professional"
   }
 }

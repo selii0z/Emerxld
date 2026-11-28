@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/comparator"
+    "layer0": "emerxld:item/engineer_tool_expert"
   }
 }
