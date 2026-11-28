@@ -10,4 +10,4 @@ Mod Minecraft NeoForge 1.21.1 (Java 21), solo et multijoueur.
 - Interface en français : navigation à gauche, liste des métiers au centre, aperçu sélectionné à droite. Vert émeraude, anthracite et or.
 
 ## État
-Socle initial en développement. Aucun JAR validé à ce stade.
+Socle 01 : catalogue et moteur de progression Java. Intégration gameplay, sauvegarde et interface à venir. Aucun JAR validé à ce stade.
