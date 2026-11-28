@@ -1,0 +1,3 @@
+# Socle 06 — Skill trees
+225 named nodes, 4 ranks each, three branches of 5 per profession. A preceding node must be rank 4 to unlock the next. One point per five levels, maximum 40 points per profession. Server validates every allocation and reset; clients cannot submit XP or ranks. Profile schema 2 stores ranks and loads schema 1 with unspent points. UI selects a branch, upgrades nodes and confirms a reset. Reset is free for now and affects only selected profession; wipe clears all.
+Skill names and rank allocations are implemented; their individual gameplay effects are not yet wired. Compilation and in-game validation pending. Network protocol version 2 requires both client and server to update.

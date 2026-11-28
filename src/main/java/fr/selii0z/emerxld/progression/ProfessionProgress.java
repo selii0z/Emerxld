@@ -4,10 +4,33 @@ import java.util.BitSet;
 
 public final class ProfessionProgress {
     private long xp;
+    private final int[] ranks = new int[SkillCatalog.COUNT];
     private final BitSet claimedRewards = new BitSet(LevelCurve.MAX_LEVEL + 1);
     public long xp() { return xp; }
     public int level() { return LevelCurve.level(xp); }
     public int earnedSkillPoints() { return LevelCurve.earnedSkillPoints(level()); }
+    public int[] ranks() { return ranks.clone(); }
+    public int spentPoints() { return java.util.Arrays.stream(ranks).sum(); }
+    public int availablePoints() { return earnedSkillPoints()-spentPoints(); }
+    public boolean upgrade(int branch,int node) {
+        if(branch<0||branch>=SkillCatalog.BRANCHES||node<0||node>=SkillCatalog.PER_BRANCH) return false;
+        int i=SkillCatalog.index(branch,node);
+        if(availablePoints()<=0||ranks[i]>=SkillCatalog.MAX_RANK|| (node>0&&ranks[i-1]<SkillCatalog.MAX_RANK)) return false;
+        ranks[i]++; return true;
+    }
+    public void resetSkills() { java.util.Arrays.fill(ranks,0); }
+    public void restoreSkills(int[] saved) {
+        if(saved.length!=ranks.length) throw new IllegalArgumentException("skill count");
+        int spent=0;
+        for(int i=0;i<saved.length;i++){
+            int r=saved[i];
+            if(r<0||r>SkillCatalog.MAX_RANK||(i%SkillCatalog.PER_BRANCH!=0&&r>0&&saved[i-1]!=SkillCatalog.MAX_RANK))
+                throw new IllegalArgumentException("invalid skill ranks");
+            spent+=r;
+        }
+        if(spent>earnedSkillPoints()) throw new IllegalArgumentException("skill budget");
+        System.arraycopy(saved,0,ranks,0,ranks.length);
+    }
     public long grantXp(long amount) {
         if (amount < 0) throw new IllegalArgumentException("negative XP");
         long gained = Math.min(amount, LevelCurve.maxXp() - xp);
@@ -33,5 +56,5 @@ public final class ProfessionProgress {
         claimedRewards.clear();
         claimedRewards.or(validated);
     }
-    public void wipe() { xp = 0; claimedRewards.clear(); }
+    public void wipe() { xp = 0; claimedRewards.clear(); resetSkills(); }
 }

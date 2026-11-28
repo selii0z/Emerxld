@@ -22,12 +22,14 @@ public final class ProfessionScreen extends Screen {
     private Profession selected=Profession.MINER;
     private int scroll=0, tab=0, ticks=0;
     private long[] xp = new long[Profession.values().length];
-    private boolean received, available;
+    private boolean received, available, confirmReset;
+    private int branch;
+    private int[] ranks=new int[Profession.values().length*SkillCatalog.COUNT];
     public ProfessionScreen() { super(Component.literal("EMERXLD")); }
     @Override protected void init() { request(); }
     private void request() { if (minecraft != null && minecraft.getConnection()!=null) PacketDistributor.sendToServer(new ProfileNetwork.Request()); }
     @Override public void tick() { if (++ticks % 40 == 0) request(); }
-    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); }
+    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); }
     @Override public boolean isPauseScreen() { return false; }
     private float scale() { return Math.min((width-12f)/W,(height-12f)/H); }
     private float left() { return (width-W*scale())/2f; }
@@ -92,17 +94,38 @@ public final class ProfessionScreen extends Screen {
         text(g,selected.label().toUpperCase(java.util.Locale.ROOT),382,81,WHITE);
         text(g,available?"Niveau "+level(selected)+" / 200":"Niveau —",382,98,GREEN);
         if(tab==0) detail(g);
-        else if(tab==1) {
-            text(g,"SPÉCIALISATIONS",357,131,GOLD);
-            for(int i=0;i<3;i++)text(g,selected.branches().get(i),357,151+i*17,WHITE);
-            text(g,available?"Points acquis : "+LevelCurve.earnedSkillPoints(level(selected)):"Points : —",357,210,GREEN);
-            text(g,"Arbre interactif à venir",357,235,MUTED);
-        } else {
+        else if(tab==1) skills(g);
+        else {
             text(g,TABS[tab].toUpperCase(java.util.Locale.ROOT),357,132,GOLD);
             text(g,"Module en développement",357,153,MUTED);
         }
         text(g,"Échap : fermer",510,317,MUTED);
         g.pose().popPose();
+    }
+    private int rank(int b,int n){return ranks[selected.ordinal()*SkillCatalog.COUNT+SkillCatalog.index(b,n)];}
+    private int remaining(){
+        int total=LevelCurve.earnedSkillPoints(level(selected));
+        for(int b=0;b<3;b++)for(int n=0;n<5;n++)total-=rank(b,n);
+        return Math.max(0,total);
+    }
+    private void skills(GuiGraphics g){
+        text(g,available?"Points disponibles : "+remaining():"Points : —",357,125,GOLD);
+        for(int b=0;b<3;b++){
+            int x=351+b*79;
+            panel(g,x,140,77,20,b==branch?0xff28543d:PANEL,b==branch?GREEN:EDGE);
+            String name=selected.branches().get(b);
+            text(g,font.plainSubstrByWidth(name,70),x+4,146,WHITE);
+        }
+        for(int n=0;n<5;n++){
+            int y=165+n*23,r=rank(branch,n);
+            boolean unlocked=n==0||rank(branch,n-1)==4;
+            panel(g,351,y,236,21,unlocked?0xff203d2c:PANEL,unlocked?EDGE:0xff293a30);
+            text(g,SkillCatalog.name(selected,branch,n),357,y+6,unlocked?WHITE:MUTED);
+            for(int k=0;k<4;k++)g.fill(531+k*9,y+7,538+k*9,y+14,k<r?GREEN:0xff3a4d42);
+            text(g,unlocked&&r<4?"+":r==4?"4":"-",574,y+6,unlocked?GREEN:MUTED);
+        }
+        panel(g,351,284,236,23,0xff293c30,EDGE);
+        text(g,confirmReset?"Confirmer la réinitialisation":"Réinitialiser les compétences",357,292,GOLD);
     }
     private void detail(GuiGraphics g) {
         text(g,"EXPÉRIENCE",357,129,GOLD);
@@ -123,11 +146,26 @@ public final class ProfessionScreen extends Screen {
         double x=(mx-left())/scale(),y=(my-top())/scale();
         if(button==0 && x>=7&&x<113&&y>=70&&y<244){
             int index=(int)(y-70)/29;
-            if(index<TABS.length&&(y-70)%29<25){tab=index;return true;}
+            if(index<TABS.length&&(y-70)%29<25){tab=index;confirmReset=false;return true;}
         }
         if(button==0 && x>=LIST_X&&x<LIST_X+LIST_W-8&&y>=LIST_Y&&y<LIST_Y+VISIBLE*ROW){
             int row=(int)(y-LIST_Y)/ROW;
-            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];return true;}
+            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;confirmReset=false;return true;}
+        }
+        if(button==0&&tab==1&&available&&x>=351&&x<587){
+            if(y>=140&&y<160){branch=Math.min(2,(int)(x-351)/79);confirmReset=false;return true;}
+            if(y>=165&&y<280){
+                int n=(int)(y-165)/23;
+                if((y-165)%23<21&&remaining()>0&&rank(branch,n)<4&&(n==0||rank(branch,n-1)==4)){
+                    PacketDistributor.sendToServer(new ProfileNetwork.SkillAction(selected.ordinal(),branch,n,false));
+                }
+                confirmReset=false;return true;
+            }
+            if(y>=284&&y<307){
+                if(confirmReset){PacketDistributor.sendToServer(new ProfileNetwork.SkillAction(selected.ordinal(),0,0,true));confirmReset=false;}
+                else confirmReset=true;
+                return true;
+            }
         }
         return super.mouseClicked(mx,my,button);
     }
