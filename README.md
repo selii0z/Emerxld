@@ -1,13 +1,17 @@
 # EMERXLD — The Art of Mastery
 
-Mod Minecraft NeoForge 1.21.1 (Java 21), solo et multijoueur.
+Minecraft 1.21.1 / NeoForge 21.1.172 / Java 21.
 
-## Objectifs validés
-- 15 métiers indépendants, niveau 1 à 200, aucun niveau Oméga.
-- 3 branches par métier, 5 compétences par branche, 4 rangs par compétence, 40 points au niveau 200.
-- Progression naturelle, récompenses uniques, collections, équipements, ateliers, qualités de fabrication, classements serveur et wipe individuel.
-- Compatibilité modpacks, règles XP configurables et protections anti-abus.
-- Interface en français : navigation à gauche, liste des métiers au centre, aperçu sélectionné à droite. Vert émeraude, anthracite et or.
+Development alpha. The first implementation covers 15 professions, levels 1–200, skill allocation, resource discoveries, workshop-crafted insignia, craft quality and signatures, collections, rewards, rankings and profile reset. Most specialized skill effects, actual professional tools, final artwork, balance and modpack integration remain to be implemented.
 
-## État
-Socle 01 : catalogue et moteur de progression Java. Intégration gameplay, sauvegarde et interface à venir. Aucun JAR validé à ce stade.
+## Build
+Use Java 21 and Gradle 8.14.3:
+```sh
+gradle --no-daemon clean build smokeTests
+```
+The Actions workflow builds the mod and runs six domain smoke tests. Only successful builds publish a JAR artifact. No successful full build or game test has been established at the time of this commit.
+
+## First test
+Install the same JAR on the NeoForge server and client. Back up your world; use a separate test world. J opens the menu. Right-click a workshop to preview; sneak-right-click to craft. Dedicated-server profile wipe is disabled by default (world/emerxld/server.properties).
+
+See docs/socle-01.md through socle-13.md where available, and docs/test-plan.md.

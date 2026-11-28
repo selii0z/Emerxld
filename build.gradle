@@ -5,6 +5,9 @@ plugins {
 group = 'fr.selii0z.emerxld'
 version = '0.1.0-dev'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
 neoForge {
     version = '21.1.172'
     runs {
@@ -13,3 +16,26 @@ neoForge {
     }
     mods { emerxld { sourceSet sourceSets.main } }
 }
+def smokeClasses = [
+    'storage.ProfileStoreSmokeTest',
+    'progression.SkillSmokeTest',
+    'materials.DiscoverySmokeTest',
+    'quality.QualityRollSmokeTest',
+    'progression.CollectionSmokeTest',
+    'progression.RewardSmokeTest'
+]
+def smoke = tasks.register('smokeTests') {
+    group = 'verification'
+    description = 'Runs all plain Java domain smoke tests.'
+}
+smokeClasses.each { className ->
+    def taskName = 'smoke' + className.tokenize('.').last()
+    def testTask = tasks.register(taskName, JavaExec) {
+        group = 'verification'
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'fr.selii0z.emerxld.' + className
+    }
+    smoke.configure { dependsOn testTask }
+}
+tasks.named('check') { dependsOn smoke }

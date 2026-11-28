@@ -1,0 +1,12 @@
+# Alpha acceptance checklist
+- Build on Java 21 and exact NeoForge 21.1.172; all smoke tests pass.
+- Launch standalone client and dedicated server; check registry, resource loading, and client/server class isolation.
+- Join with matching client, open J, verify initial XP and all tabs, resize GUI.
+- Test eligible and ineligible actions for every profession; verify mature crops, placed ores/logs, fishing and brewing withdrawal/reinsertion.
+- Confirm level progression, skill prerequisites and point budget, reset and persistence.
+- Craft each workshop in survival, verify all costs and level checks, signed qualities and serials.
+- Confirm collections, claim eligibility, duplicate request denial, restart persistence and full-inventory behavior.
+- Test rankings with two players, logout, reconnect and restart.
+- Test wipe authorization, reward re-claim after re-leveling, and failure recovery.
+- Test Create/Cobblemon/AllTheMons compatibility on a disposable copy. No compatibility guarantee yet.
+- Verify performance and tune XP curve and reward probabilities from measured play sessions.
