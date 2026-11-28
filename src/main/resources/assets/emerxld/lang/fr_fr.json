@@ -150,5 +150,17 @@
   "block.emerxld.jeweler_workshop": "Atelier de joaillerie",
   "block.emerxld.enchanter_workshop": "Autel d'enchantement",
   "block.emerxld.engineer_workshop": "Atelier d'ingénierie",
-  "block.emerxld.architect_workshop": "Atelier d'architecture"
+  "block.emerxld.architect_workshop": "Atelier d'architecture",
+  "emerxld.quality.common": "Commun",
+  "emerxld.quality.uncommon": "Inhabituel",
+  "emerxld.quality.rare": "Rare",
+  "emerxld.quality.epic": "Épique",
+  "emerxld.quality.legendary": "Légendaire",
+  "emerxld.quality.mythic": "Mythique",
+  "emerxld.quality.transcendent": "Transcendant",
+  "emerxld.quality.bonus": "Bonus de qualité : +%s %% XP",
+  "emerxld.quality.creator": "Créé par %s — niveau %s",
+  "emerxld.quality.upgrader": "Amélioré par %s — niveau %s",
+  "emerxld.quality.serial": "Création n°%s",
+  "emerxld.quality.result": "Qualité de fabrication : %s"
 }

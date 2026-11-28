@@ -36,7 +36,7 @@ public final class ProfessionalEquipment {
     public static ItemStack stack(Profession p,EquipmentTier tier){return new ItemStack(GEAR.get(p).get(tier).get());}
     public static int activeXpPercent(ServerPlayer player,Profession p,ProfessionProgress progress){
         if(player.getOffhandItem().getItem() instanceof ProfessionalItem item
-            && item.profession()==p && progress.level()>=item.tier().level())return item.tier().xpPercent();
+            && item.profession()==p && progress.level()>=item.tier().level())return item.tier().xpPercent()+fr.selii0z.emerxld.quality.CraftSignature.bonus(player.getOffhandItem());
         return 0;
     }
 }

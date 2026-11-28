@@ -1,0 +1,5 @@
+# Socle 10 — Craft quality and provenance
+
+Seven quality tiers, server-side weighted draws, level and third branch specialization (second branch for Herbalist) influence the weights. At level 200 and 20 relevant points: 10/15/30/25/15/4/1 percent. The current effect is an additional random 0–15 percentage-point profession XP bonus for offhand insignia, subject to existing level gates and XP rate limiter. No combat or durability bonuses yet.
+
+All workshop-created insignia store original crafter UUID/name/level, last upgrading artisan, profession and stable creation UUID. Legendary and higher receive a global world sequence number. Upgrades preserve identity and original signature and never downgrade quality; previous serial is retained. Sequence saved with world data; restoring an older backup can repeat a display serial, but UUID distinguishes identities. Item duplication by external mods/admins is not prevented. Creative inventory templates are unsigned. No automatic changes to vanilla crafted items. Quality values and upgrade behavior are provisional; full specialized effects and quality collections still pending. Compilation and integration tests pending.

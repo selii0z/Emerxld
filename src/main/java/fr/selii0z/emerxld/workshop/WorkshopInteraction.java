@@ -34,8 +34,8 @@ final class WorkshopInteraction {
         if(next>=EquipmentTier.values().length){message(player,"emerxld.workshop.maximum");return;}
         EquipmentTier target=EquipmentTier.values()[next];
         List<WorkshopRecipes.Cost> costs=WorkshopRecipes.costs(profession,target);
-        int level;
-        try{level=ProfileLifecycle.profile(player).get(profession).level();}
+        fr.selii0z.emerxld.progression.ProfessionProgress progress;
+        try{progress=ProfileLifecycle.profile(player).get(profession);}
         catch(IOException ex){message(player,"emerxld.workshop.unavailable");return;}
         ItemStack result=ProfessionalEquipment.stack(profession,target);
         if(!player.isShiftKeyDown()){
@@ -43,13 +43,15 @@ final class WorkshopInteraction {
             message(player,"emerxld.workshop.preview",result.getHoverName(),target.level(),ingredients);
             return;
         }
-        if(level<target.level()){message(player,"emerxld.workshop.level",target.level());return;}
+        if(progress.level()<target.level()){message(player,"emerxld.workshop.level",target.level());return;}
         Inventory inv=player.getInventory();
         for(var cost:costs){
             int count=0;
             for(int i=0;i<36;i++){ItemStack s=inv.getItem(i);if(s.is(cost.item()))count+=s.getCount();}
             if(count<cost.count()){message(player,"emerxld.workshop.missing",new ItemStack(cost.item()).getHoverName(),cost.count());return;}
         }
+        // Allocate identity and quality only after all eligibility and cost checks.
+        fr.selii0z.emerxld.quality.CraftSignature.stamp(result,held,player,profession,progress);
         for(var cost:costs){
             int left=cost.count();
             for(int i=0;i<36&&left>0;i++){
@@ -61,6 +63,7 @@ final class WorkshopInteraction {
         player.setItemInHand(InteractionHand.MAIN_HAND,result);
         inv.setChanged();
         message(player,"emerxld.workshop.success",result.getHoverName());
+        message(player,"emerxld.quality.result",Component.translatable(fr.selii0z.emerxld.quality.CraftSignature.quality(result).translationKey()));
     }
     private static void message(ServerPlayer player,String key,Object... values){
         player.sendSystemMessage(Component.translatable(key,values));

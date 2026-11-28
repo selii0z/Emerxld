@@ -150,5 +150,17 @@
   "block.emerxld.jeweler_workshop": "Jeweler workshop",
   "block.emerxld.enchanter_workshop": "Enchanting altar",
   "block.emerxld.engineer_workshop": "Engineering workshop",
-  "block.emerxld.architect_workshop": "Architecture workshop"
+  "block.emerxld.architect_workshop": "Architecture workshop",
+  "emerxld.quality.common": "Common",
+  "emerxld.quality.uncommon": "Uncommon",
+  "emerxld.quality.rare": "Rare",
+  "emerxld.quality.epic": "Epic",
+  "emerxld.quality.legendary": "Legendary",
+  "emerxld.quality.mythic": "Mythic",
+  "emerxld.quality.transcendent": "Transcendent",
+  "emerxld.quality.bonus": "Quality bonus: +%s %% XP",
+  "emerxld.quality.creator": "Crafted by %s — level %s",
+  "emerxld.quality.upgrader": "Upgraded by %s — level %s",
+  "emerxld.quality.serial": "Creation #%s",
+  "emerxld.quality.result": "Craft quality: %s"
 }
