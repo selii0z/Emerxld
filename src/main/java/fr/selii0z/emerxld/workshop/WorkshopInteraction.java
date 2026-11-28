@@ -20,16 +20,23 @@ final class WorkshopInteraction {
         if(e.isCanceled()||e.getHand()!=InteractionHand.MAIN_HAND||
             !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof WorkshopBlock workshop))return;
         ItemStack held=e.getItemStack();
-        if(!held.isEmpty()&&!(held.getItem() instanceof ProfessionalItem))return;
+        if(!held.isEmpty()&&!(held.getItem() instanceof ProfessionalItem)&&ProfessionalTools.definition(held)==null)return;
         e.setCancellationResult(InteractionResult.SUCCESS);
         e.setCanceled(true);
         if(!(e.getEntity() instanceof ServerPlayer player)||player instanceof FakePlayer||player.isSpectator())return;
         var profession=workshop.profession();
         int next=0;
-        if(!held.isEmpty()){
-            ProfessionalItem gear=(ProfessionalItem)held.getItem();
+        var tool=ProfessionalTools.definition(held);
+        if(held.getItem() instanceof ProfessionalItem gear){
             if(gear.profession()!=profession){message(player,"emerxld.workshop.wrong");return;}
+            if(ProfessionalTools.matchesConversion(profession,player.getOffhandItem())){
+                ProfessionalTools.convert(player,gear,held);
+                return;
+            }
             next=gear.tier().ordinal()+1;
+        }else if(tool!=null){
+            if(tool.profession()!=profession){message(player,"emerxld.workshop.wrong");return;}
+            next=tool.tier().ordinal()+1;
         }
         if(next>=EquipmentTier.values().length){message(player,"emerxld.workshop.maximum");return;}
         EquipmentTier target=EquipmentTier.values()[next];
@@ -37,11 +44,14 @@ final class WorkshopInteraction {
         fr.selii0z.emerxld.progression.ProfessionProgress progress;
         try{progress=ProfileLifecycle.profile(player).get(profession);}
         catch(IOException ex){message(player,"emerxld.workshop.unavailable");return;}
-        ItemStack result=ProfessionalEquipment.stack(profession,target);
+        ItemStack result=tool==null?ProfessionalEquipment.stack(profession,target):ProfessionalTools.stack(profession,target);
         if(!player.isShiftKeyDown()){
             String ingredients=costs.stream().map(c->c.count()+" × "+new ItemStack(c.item()).getHoverName().getString()).collect(Collectors.joining(" + "));
             message(player,"emerxld.workshop.preview",result.getHoverName(),target.level(),ingredients);
             return;
+        }
+        if(tool!=null&&(held.isEnchanted()||held.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME))){
+            player.sendSystemMessage(Component.translatable("emerxld.tools.upgrade_protected"));return;
         }
         if(progress.level()<target.level()){message(player,"emerxld.workshop.level",target.level());return;}
         Inventory inv=player.getInventory();

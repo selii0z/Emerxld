@@ -25,7 +25,8 @@ public final class SkillEffects {
     public static void fishingBonus(ServerPlayer player,List<ItemStack> drops){
         try{
             int rank=ProfileLifecycle.profile(player).get(Profession.FISHER).ranks()[SkillCatalog.index(0,1)];
-            if(rank==0||player.getRandom().nextInt(100)>=rank*5)return;
+            int toolBonus=fr.selii0z.emerxld.equipment.ProfessionalTools.activeFishingBonus(player);
+            if(player.getRandom().nextInt(100)>=rank*5+toolBonus)return;
             for(ItemStack stack:drops){
                 if(stack.is(ItemTags.FISHES)&&stack.getCount()<stack.getMaxStackSize()){stack.grow(1);return;}
             }
