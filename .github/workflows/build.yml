@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, validation-alpha-01]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,32 +52,11 @@ jobs:
           modjar="$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print -quit)"
           test -n "$modjar"
           jar tf "$modjar" > jar-contents.txt
-          grep -q '^META-INF/neoforge.mods.toml
+          grep -Fxq 'META-INF/neoforge.mods.toml' jar-contents.txt
+          grep -Fxq 'assets/emerxld/textures/gui/banner.png' jar-contents.txt
+          test "$(grep -Ec '^assets/emerxld/textures/.*[.]png$' jar-contents.txt)" -eq 263
       - name: Upload compiled mod
         if: ${{ success() && needs.domain-tests.result == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: EMERXLD-0.1.0-dev
-          path: build/libs/*.jar
-          if-no-files-found: error
- jar-contents.txt
-          grep -q '^assets/emerxld/textures/gui/banner.png
-      - name: Upload compiled mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: EMERXLD-0.1.0-dev
-          path: build/libs/*.jar
-          if-no-files-found: error
- jar-contents.txt
-          test "$(grep -c '^assets/emerxld/textures/.*\.png
-      - name: Upload compiled mod
-        uses: actions/upload-artifact@v4
-        with:
-          name: EMERXLD-0.1.0-dev
-          path: build/libs/*.jar
-          if-no-files-found: error
- jar-contents.txt)" -eq 263
-      - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:
           name: EMERXLD-0.1.0-dev
