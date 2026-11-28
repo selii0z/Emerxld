@@ -1,0 +1,68 @@
+package fr.selii0z.emerxld.workshop;
+
+import fr.selii0z.emerxld.equipment.*;
+import fr.selii0z.emerxld.storage.ProfileLifecycle;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
+
+final class WorkshopInteraction {
+    private WorkshopInteraction(){}
+    static void interact(PlayerInteractEvent.RightClickBlock e){
+        if(e.isCanceled()||e.getHand()!=InteractionHand.MAIN_HAND||
+            !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof WorkshopBlock workshop))return;
+        ItemStack held=e.getItemStack();
+        if(!held.isEmpty()&&!(held.getItem() instanceof ProfessionalItem))return;
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        e.setCanceled(true);
+        if(!(e.getEntity() instanceof ServerPlayer player)||player instanceof FakePlayer||player.isSpectator())return;
+        var profession=workshop.profession();
+        int next=0;
+        if(!held.isEmpty()){
+            ProfessionalItem gear=(ProfessionalItem)held.getItem();
+            if(gear.profession()!=profession){message(player,"emerxld.workshop.wrong");return;}
+            next=gear.tier().ordinal()+1;
+        }
+        if(next>=EquipmentTier.values().length){message(player,"emerxld.workshop.maximum");return;}
+        EquipmentTier target=EquipmentTier.values()[next];
+        List<WorkshopRecipes.Cost> costs=WorkshopRecipes.costs(profession,target);
+        int level;
+        try{level=ProfileLifecycle.profile(player).get(profession).level();}
+        catch(IOException ex){message(player,"emerxld.workshop.unavailable");return;}
+        ItemStack result=ProfessionalEquipment.stack(profession,target);
+        if(!player.isShiftKeyDown()){
+            String ingredients=costs.stream().map(c->c.count()+" × "+new ItemStack(c.item()).getHoverName().getString()).collect(Collectors.joining(" + "));
+            message(player,"emerxld.workshop.preview",result.getHoverName(),target.level(),ingredients);
+            return;
+        }
+        if(level<target.level()){message(player,"emerxld.workshop.level",target.level());return;}
+        Inventory inv=player.getInventory();
+        for(var cost:costs){
+            int count=0;
+            for(int i=0;i<36;i++){ItemStack s=inv.getItem(i);if(s.is(cost.item()))count+=s.getCount();}
+            if(count<cost.count()){message(player,"emerxld.workshop.missing",new ItemStack(cost.item()).getHoverName(),cost.count());return;}
+        }
+        for(var cost:costs){
+            int left=cost.count();
+            for(int i=0;i<36&&left>0;i++){
+                ItemStack s=inv.getItem(i);
+                if(s.is(cost.item())){int used=Math.min(left,s.getCount());s.shrink(used);left-=used;}
+            }
+        }
+        // Replace the previous tier in-place, or place the initial gear in the empty main hand.
+        player.setItemInHand(InteractionHand.MAIN_HAND,result);
+        inv.setChanged();
+        message(player,"emerxld.workshop.success",result.getHoverName());
+    }
+    private static void message(ServerPlayer player,String key,Object... values){
+        player.sendSystemMessage(Component.translatable(key,values));
+    }
+}

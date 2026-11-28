@@ -1,0 +1,5 @@
+# Socle 09 — Workshops and upgrade recipes
+
+15 registered workshop blocks, creative tab, survival crafting recipes and self-drop loot tables. Preview a recipe by right-clicking the matching workshop with empty main hand (first tier) or an existing professional insignia (upgrade). Sneak + right click confirms. The server checks profession, level, and the complete ingredient list before consuming items; the new insignia replaces the previous one in the same hand. No workshop XP is awarded, to avoid a crafting loop. All five tiers have a recipe for all professions, with partner profession materials required above tier 1. Materials can be obtained or traded; other professions do not need to be leveled by the crafter personally.
+
+This is an initial interaction model, not the final workshop GUI. The blocks currently reuse vanilla textures; their unique illustrations and specialized production recipes are pending. The 75 equipment recipes are implemented in Java, not yet exposed to JEI or datapacks. Item quality and signatures are pending. Compilation and in-game validation are still required.

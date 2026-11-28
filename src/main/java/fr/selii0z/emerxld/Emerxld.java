@@ -13,6 +13,7 @@ public final class Emerxld {
     public Emerxld(IEventBus modBus) {
         ProfessionalEquipment.register(modBus);
         fr.selii0z.emerxld.materials.ProfessionMaterials.register(modBus);
+        fr.selii0z.emerxld.workshop.Workshops.register(modBus);
         ProfileLifecycle.register();
         ProfessionEvents.register();
         modBus.addListener(ProfileNetwork::register);
