@@ -26,13 +26,21 @@ final class WorkshopInteraction {
         e.setCancellationResult(InteractionResult.SUCCESS);
         e.setCanceled(true);
         if(!(e.getEntity() instanceof ServerPlayer player)||player instanceof FakePlayer||player.isSpectator())return;
-        var profession=workshop.profession();
+        if(!player.isShiftKeyDown()){
+            WorkshopNetwork.open(player,e.getPos(),workshop.profession());
+            return;
+        }
+        execute(player,workshop.profession());
+    }
+    static void execute(ServerPlayer player,fr.selii0z.emerxld.progression.Profession profession){
+        if(player instanceof FakePlayer||player.isSpectator()||player.isCreative())return;
+        ItemStack held=player.getMainHandItem();
         int next=0;
         var tool=ProfessionalTools.definition(held);
         if(held.getItem() instanceof ProfessionalItem gear){
             if(gear.profession()!=profession){message(player,"emerxld.workshop.wrong");return;}
             if(ProfessionalTools.matchesConversion(profession,player.getOffhandItem())){
-                ProfessionalTools.convert(player,gear,held);
+                ProfessionalTools.convert(player,gear,held,true);
                 return;
             }
             next=gear.tier().ordinal()+1;
@@ -47,11 +55,6 @@ final class WorkshopInteraction {
         try{progress=ProfileLifecycle.profile(player).get(profession);}
         catch(IOException ex){message(player,"emerxld.workshop.unavailable");return;}
         ItemStack result=tool==null?ProfessionalEquipment.stack(profession,target):ProfessionalTools.stack(profession,target);
-        if(!player.isShiftKeyDown()){
-            String ingredients=costs.stream().map(c->c.count()+" × "+new ItemStack(c.item()).getHoverName().getString()).collect(Collectors.joining(" + "));
-            message(player,"emerxld.workshop.preview",result.getHoverName(),target.level(),ingredients);
-            return;
-        }
         if(tool!=null&&(held.isEnchanted()||held.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME))){
             player.sendSystemMessage(Component.translatable("emerxld.tools.upgrade_protected"));return;
         }

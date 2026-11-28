@@ -21,11 +21,14 @@ public final class CraftSignature {
         CompoundTag tag=read(stack);
         return Math.clamp(tag.getInt("bonus"),0,quality(stack).maxBonus());
     }
-    public static void stamp(ItemStack result,ItemStack previous,ServerPlayer player,Profession profession,ProfessionProgress progress){
+    public static int effectivePoints(ServerPlayer player,Profession profession,ProfessionProgress progress){
         int points=SkillBonuses.qualityPoints(profession,progress.ranks());
         var toolTier=fr.selii0z.emerxld.equipment.ProfessionalTools.activeTier(player,profession,progress);
         int qualityBonus=fr.selii0z.emerxld.equipment.SpecialtyEffects.qualityPoints(profession,toolTier);
-        CraftQuality quality=CraftQuality.values()[QualityRoll.roll(progress.level(),Math.min(20,points+qualityBonus),player.getRandom().nextDouble())];
+        return Math.min(20,points+qualityBonus);
+    }
+    public static void stamp(ItemStack result,ItemStack previous,ServerPlayer player,Profession profession,ProfessionProgress progress){
+        CraftQuality quality=CraftQuality.values()[QualityRoll.roll(progress.level(),effectivePoints(player,profession,progress),player.getRandom().nextDouble())];
         int max=quality.maxBonus();
         int bonus=max==0?0:Math.max(1,max-2)+player.getRandom().nextInt(Math.min(3,max));
         // Upgrades never downgrade previous quality or bonus.

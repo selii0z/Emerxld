@@ -58,7 +58,7 @@ public final class ProfileNetwork {
         @Override public Type<Snapshot> type() { return TYPE; }
     }
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("5");
+        var registrar = event.registrar("6");
         registrar.playToServer(Request.TYPE, Request.CODEC, (data, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             long now = player.serverLevel().getGameTime();
@@ -91,6 +91,7 @@ public final class ProfileNetwork {
             send(player);
         });
         fr.selii0z.emerxld.ranking.RankingNetwork.register(registrar);
+        fr.selii0z.emerxld.workshop.WorkshopNetwork.register(registrar);
         registrar.playToClient(Snapshot.TYPE, Snapshot.CODEC, (data, context) -> ClientProfile.receive(data));
     }
     public static void send(ServerPlayer player){

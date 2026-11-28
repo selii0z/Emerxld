@@ -84,9 +84,9 @@ public final class ProfessionalTools {
             case ARCHITECT -> base.is(Items.COMPASS);
         };
     }
-    public static void convert(ServerPlayer player,ProfessionalItem gear,ItemStack held){
+    public static void convert(ServerPlayer player,ProfessionalItem gear,ItemStack held,boolean execute){
         if(!matchesConversion(gear.profession(),player.getOffhandItem()))return;
-        if(!player.isShiftKeyDown()){
+        if(!execute){
             player.sendSystemMessage(Component.translatable("emerxld.tools.convert_preview",stack(gear.profession(),gear.tier()).getHoverName()));
             return;
         }
