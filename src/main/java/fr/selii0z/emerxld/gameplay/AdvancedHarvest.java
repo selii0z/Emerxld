@@ -55,7 +55,9 @@ final class AdvancedHarvest {
         if(q==null)return;
         for(int i=0,n=Math.min(32,q.size());i<n;i++){
             Runnable job=q.pollFirst();
-            if(job!=null)job.run();
+            if(job!=null)try{job.run();}catch(RuntimeException ex){
+                com.mojang.logging.LogUtils.getLogger().error("EMERXLD deferred harvest action failed",ex);
+            }
         }
     }
     private static void stop(ServerStoppingEvent e){

@@ -1,7 +1,7 @@
 name: EMERXLD build
 on:
   push:
-    branches: [main]
+    branches: [main, validation-alpha-01]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,6 +23,7 @@ jobs:
           test "$(find build/texture-verification -name '*.png' | wc -l)" -eq 263
   build:
     needs: domain-tests
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,6 +53,7 @@ jobs:
           jar tf "$modjar" > jar-contents.txt
           grep -q '^META-INF/neoforge.mods.toml
       - name: Upload compiled mod
+        if: ${{ success() && needs.domain-tests.result == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: EMERXLD-0.1.0-dev

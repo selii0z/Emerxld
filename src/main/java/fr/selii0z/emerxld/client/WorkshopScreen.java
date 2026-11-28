@@ -81,7 +81,7 @@ public final class WorkshopScreen extends Screen{
             g.fill(337,y+2,337+(int)Math.round(147*probabilities[i]/100),y+8,colors[i]);
             String pct=String.format(Locale.FRANCE,"%.1f %%",probabilities[i]);text(g,pct,541-font.width(pct),y,MUTED);
         }
-        String status=current?view.status():"Aperçu du palier — non sélectionnable pour fabriquer";
+        String status=current||view.target()<0?view.status():"Aperçu du palier — non sélectionnable pour fabriquer";
         text(g,font.plainSubstrByWidth(status,310),227,260,current&&view.ready()?GREEN:MUTED);
         boolean enabled=current&&view.ready()&&pendingAt<0;
         panel(g,227,273,318,24,enabled?0xff28543d:PANEL,enabled?GREEN:EDGE);
