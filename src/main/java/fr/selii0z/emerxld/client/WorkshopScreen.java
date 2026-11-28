@@ -22,16 +22,15 @@ public final class WorkshopScreen extends Screen{
     }
     @Override public void tick(){ticks++;if(pendingAt>=0&&ticks-pendingAt>80)pendingAt=-1;}
     @Override public boolean isPauseScreen(){return false;}
-    private float scale(){return Math.max(.1f,Math.min((width-12f)/W,(height-12f)/H));}
+    private float scale(){return Math.max(.1f,.8f*Math.min((width-12f)/W,(height-12f)/H));}
     private float left(){return (width-W*scale())/2;}
     private float top(){return (height-H*scale())/2;}
     private void text(GuiGraphics g,String text,int x,int y,int c){g.drawString(font,text,x,y,c,false);}
     private static void panel(GuiGraphics g,int x,int y,int w,int h,int fill,int edge){
-        g.fill(x+2,y,x+w-2,y+h,edge);g.fill(x,y+2,x+w,y+h-2,edge);
-        g.fill(x+1,y+2,x+w-1,y+h-2,fill);g.fill(x+2,y+1,x+w-2,y+h-1,fill);
+        EmerxldArt.panel(g,x,y,w,h,fill,edge);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
-        g.fill(0,0,width,height,0xc5000000);g.pose().pushPose();g.pose().translate(left(),top(),0);g.pose().scale(scale(),scale(),1);
+        g.fill(0,0,width,height,0x92000000);g.pose().pushPose();g.pose().translate(left(),top(),0);g.pose().scale(scale(),scale(),1);
         Profession p=Profession.values()[view.profession()];
         panel(g,0,0,W,H,BG,EDGE);panel(g,7,7,546,47,0xff142e21,EDGE);
         EmerxldArt.banner(g,8,8,544,45);
@@ -77,8 +76,7 @@ public final class WorkshopScreen extends Screen{
             int y=173+i*12;
             String name=Component.translatable(CraftQuality.values()[i].translationKey()).getString();
             text(g,name,227,y,colors[i]);
-            g.fill(337,y+2,484,y+8,0xff0d1712);
-            g.fill(337,y+2,337+(int)Math.round(147*probabilities[i]/100),y+8,colors[i]);
+            EmerxldArt.bar(g,337,y+2,147,6,(float)(probabilities[i]/100),colors[i]);
             String pct=String.format(Locale.FRANCE,"%.1f %%",probabilities[i]);text(g,pct,541-font.width(pct),y,MUTED);
         }
         String status=current||view.target()<0?view.status():"Aperçu du palier — non sélectionnable pour fabriquer";

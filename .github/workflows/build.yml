@@ -21,7 +21,7 @@ jobs:
       - name: Generate and verify textures
         run: |
           java -Djava.awt.headless=true scripts/GenerateTextures.java build/texture-verification
-          test "$(find build/texture-verification -name '*.png' | wc -l)" -eq 263
+          test "$(find build/texture-verification -name '*.png' | wc -l)" -eq 269
   build:
     needs: domain-tests
     if: ${{ always() }}
@@ -54,12 +54,12 @@ jobs:
           jar tf "$modjar" > jar-contents.txt
           grep -Fxq 'META-INF/neoforge.mods.toml' jar-contents.txt
           grep -Fxq 'assets/emerxld/textures/gui/banner.png' jar-contents.txt
-          test "$(grep -Ec '^assets/emerxld/textures/.*[.]png$' jar-contents.txt)" -eq 263
+          test "$(grep -Ec '^assets/emerxld/textures/.*[.]png$' jar-contents.txt)" -eq 269
       - name: Upload compiled mod
         if: ${{ success() && needs.domain-tests.result == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: EMERXLD-0.1.1-dev
+          name: EMERXLD-0.1.2-dev
           path: build/libs/*.jar
           if-no-files-found: error
 
