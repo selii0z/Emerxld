@@ -60,6 +60,7 @@ public final class ProfessionEvents {
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onStop);
         BrewingExperience.register();
         AdvancedHarvest.register();
+        AdvancedCraftSkills.register();
     }
     static boolean eligible(Entity entity) {
         return entity instanceof ServerPlayer p && !(p instanceof FakePlayer)
@@ -141,10 +142,12 @@ public final class ProfessionEvents {
     }
     private static void onDeath(LivingDeathEvent e) {
         if (e.isCanceled() || !(e.getEntity() instanceof Mob)) return;
+        long allowed=0;
         if (e.getEntity() instanceof Enemy)
-            award(e.getSource().getEntity(), Profession.HUNTER, 15);
+            allowed=award(e.getSource().getEntity(), Profession.HUNTER, 15);
         else if (e.getEntity() instanceof Animal animal && !animal.isBaby())
-            award(e.getSource().getEntity(), Profession.HUNTER, 5);
+            allowed=award(e.getSource().getEntity(), Profession.HUNTER, 5);
+        if(allowed>0)AdvancedCraftSkills.rememberKill(e);
     }
     private static void onBreed(BabyEntitySpawnEvent e) {
         if (!e.isCanceled() && e.getChild() != null && e.getParentA() instanceof Animal){

@@ -20,6 +20,7 @@ final class WorkshopInteraction {
         if(e.isCanceled()||e.getHand()!=InteractionHand.MAIN_HAND||
             !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof WorkshopBlock workshop))return;
         ItemStack held=e.getItemStack();
+        if(RepairService.interact(e,workshop))return;
         if(!held.isEmpty()&&!(held.getItem() instanceof ProfessionalItem)&&ProfessionalTools.definition(held)==null)return;
         e.setCancellationResult(InteractionResult.SUCCESS);
         e.setCanceled(true);
