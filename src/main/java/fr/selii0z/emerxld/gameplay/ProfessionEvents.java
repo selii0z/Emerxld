@@ -61,6 +61,7 @@ public final class ProfessionEvents {
         BrewingExperience.register();
         AdvancedHarvest.register();
         AdvancedCraftSkills.register();
+        ArtisanSkills.register();
     }
     static boolean eligible(Entity entity) {
         return entity instanceof ServerPlayer p && !(p instanceof FakePlayer)
@@ -161,7 +162,10 @@ public final class ProfessionEvents {
         Item item = stack.getItem();
         int count = Math.min(stack.getCount(), 64);
         if (stack.is(JEWELRY)) award(e.getEntity(), Profession.JEWELER, 25L * count);
-        else if (stack.is(ENGINEERING)) award(e.getEntity(), Profession.ENGINEER, 20L * count);
+        else if (stack.is(ENGINEERING)) {
+            long allowed=award(e.getEntity(), Profession.ENGINEER, 20L * count);
+            if(allowed>0&&e.getEntity() instanceof ServerPlayer player)ArtisanSkills.engineering(player,stack);
+        }
         else if (stack.is(ARMOR) || item instanceof ArmorItem || item instanceof ShieldItem)
             award(e.getEntity(), Profession.ARMORER, 40L * count);
         else if (stack.is(FORGING) || item instanceof DiggerItem || item instanceof SwordItem)
@@ -173,7 +177,9 @@ public final class ProfessionEvents {
         if (stack.is(COOKING)) award(e.getEntity(), Profession.COOK, 5L * Math.min(stack.getCount(), 64));
     }
     private static void onEnchant(PlayerEnchantItemEvent e) {
-        if (!e.getEnchantments().isEmpty())
-            award(e.getEntity(), Profession.ENCHANTER, 20L * e.getEnchantments().size());
+        if (!e.getEnchantments().isEmpty()){
+            long allowed=award(e.getEntity(), Profession.ENCHANTER, 20L * e.getEnchantments().size());
+            if(allowed>0&&e.getEntity() instanceof ServerPlayer player)ArtisanSkills.enchant(player);
+        }
     }
 }

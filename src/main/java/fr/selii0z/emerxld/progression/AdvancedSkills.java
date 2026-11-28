@@ -23,6 +23,12 @@ public final class AdvancedSkills {
         if(duration<=0||percent<=0)return duration;
         return (int)Math.min(Integer.MAX_VALUE,(long)duration+(long)duration*Math.min(20,percent)/100);
     }
+    public static int gemCost(int[] ranks){
+        int r=rank(ranks,0,4);return r==0?0:6-r;
+    }
+    public static int lapisRefundChance(int[] ranks){return 5*rank(ranks,1,0);}
+    public static int engineeringChance(int[] ranks){return 5*rank(ranks,1,3);}
+    public static int surveyRange(int[] ranks){return 16*rank(ranks,1,0);}
     public static String description(Profession p,int b,int n){
         if(b==0&&n==1)switch(p){
             case MINER,LUMBERJACK,FARMER,HERBALIST: return "+5 % butin bonus / rang";
@@ -35,6 +41,10 @@ public final class AdvancedSkills {
         if((p==Profession.BLACKSMITH||p==Profession.ARMORER)&&b==1&&n==1)return "+5 % réparation / rang";
         if(p==Profession.ALCHEMIST&&b==1&&n==4)return "+5 % durée potion / rang";
         if(p==Profession.COOK&&b==0&&n==2)return "+0,5 saturation / rang";
+        if(p==Profession.JEWELER&&b==0&&n==4)return "Raffinage : coût 6 - rang";
+        if(p==Profession.ENCHANTER&&b==1&&n==0)return "+5 % remboursement lapis";
+        if(p==Profession.ENGINEER&&b==1&&n==3)return "+5 % composant bonus";
+        if(p==Profession.ARCHITECT&&b==1&&n==0)return "+16 blocs de mesure / rang";
         return null;
     }
 }
