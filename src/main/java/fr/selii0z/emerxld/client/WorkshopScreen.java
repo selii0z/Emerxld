@@ -34,7 +34,10 @@ public final class WorkshopScreen extends Screen{
         g.fill(0,0,width,height,0xc5000000);g.pose().pushPose();g.pose().translate(left(),top(),0);g.pose().scale(scale(),scale(),1);
         Profession p=Profession.values()[view.profession()];
         panel(g,0,0,W,H,BG,EDGE);panel(g,7,7,546,47,0xff142e21,EDGE);
-        text(g,"EMERXLD / ATELIER",16,17,GREEN);text(g,p.label().toUpperCase(Locale.ROOT),16,34,GOLD);
+        EmerxldArt.banner(g,8,8,544,45);
+        EmerxldArt.logo(g,14,15,28);
+        EmerxldArt.profession(g,p,238,9,175,43);
+        text(g,"EMERXLD / ATELIER",49,17,GREEN);text(g,p.label().toUpperCase(Locale.ROOT),49,34,GOLD);
         text(g,"Niveau "+view.level()+" / 200",432,24,WHITE);
         panel(g,7,60,205,244,PANEL,EDGE);text(g,"PALIERS DE FABRICATION",15,68,GOLD);
         for(EquipmentTier t:EquipmentTier.values()){

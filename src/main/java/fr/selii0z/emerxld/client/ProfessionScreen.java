@@ -37,7 +37,7 @@ public final class ProfessionScreen extends Screen {
     @Override public void tick() { if (++ticks % 40 == 0) request(); if(tab==4&&ticks%200==0)requestRanking(); }
     public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); rewardMasks=snapshot.rewardMasks(); collectionClaims=snapshot.collectionClaims(); wipeAllowed=snapshot.wipeAllowed(); }
     @Override public boolean isPauseScreen() { return false; }
-    private float scale() { return Math.min((width-12f)/W,(height-12f)/H); }
+    private float scale() { return Math.max(.1f,Math.min((width-12f)/W,(height-12f)/H)); }
     private float left() { return (width-W*scale())/2f; }
     private float top() { return (height-H*scale())/2f; }
     private int level(Profession p) { return LevelCurve.level(xp[p.ordinal()]); }
@@ -61,7 +61,8 @@ public final class ProfessionScreen extends Screen {
         g.pose().pushPose(); g.pose().translate(left(),top(),0); g.pose().scale(scale(),scale(),1);
         panel(g,0,0,W,H,BG,EDGE);
         panel(g,7,7,586,53,0xff142e21,EDGE);
-        g.renderItem(new ItemStack(Items.EMERALD),17,23);
+        EmerxldArt.banner(g,8,8,584,51);
+        EmerxldArt.logo(g,15,16,30);
         g.pose().pushPose(); g.pose().translate(42,17,0); g.pose().scale(1.7f,1.7f,1);
         text(g,"EMERXLD",0,0,GREEN); g.pose().popPose();
         text(g,"THE ART OF MASTERY",43,40,GOLD);
@@ -70,11 +71,12 @@ public final class ProfessionScreen extends Screen {
         for(int i=0;i<TABS.length;i++){
             int y=70+i*29;
             panel(g,7,y,106,25,tab==i?0xff28543d:PANEL,tab==i?GREEN:EDGE);
-            text(g,TABS[i],14,y+8,tab==i?WHITE:MUTED);
+            EmerxldArt.nav(g,i,13,y+6,13);
+            text(g,TABS[i],31,y+8,tab==i?WHITE:MUTED);
         }
         panel(g,7,252,106,80,PANEL,EDGE);
         text(g,"PROFIL ARTISAN",14,262,GOLD);
-        g.renderItem(new ItemStack(Items.EMERALD),51,277);
+        EmerxldArt.logo(g,45,272,29);
         text(g,available?mastered()+" / 15 maîtrisés":"—",14,310,MUTED);
         panel(g,117,65,223,267,PANEL,EDGE);
         text(g,"MES MÉTIERS",124,71,GOLD);
@@ -82,7 +84,7 @@ public final class ProfessionScreen extends Screen {
             Profession p=Profession.values()[scroll+row];
             int y=LIST_Y+row*ROW;
             panel(g,LIST_X,y,LIST_W-8,25,p==selected?0xff27523b:0xff1c2e24,p==selected?GREEN:EDGE);
-            g.renderItem(new ItemStack(ICONS[p.ordinal()]),LIST_X+4,y+4);
+            EmerxldArt.icon(g,p,LIST_X+3,y+3,19);
             text(g,p.label(),LIST_X+24,y+4,WHITE);
             String n=available?"Niv. "+level(p):"—";
             text(g,n,LIST_X+200-font.width(n),y+4,MUTED);
@@ -96,7 +98,8 @@ public final class ProfessionScreen extends Screen {
         text(g,"Molette : défiler",124,317,MUTED);
         panel(g,345,65,248,267,PANEL,EDGE);
         panel(g,351,71,236,48,0xff203d2c,EDGE);
-        g.renderItem(new ItemStack(ICONS[selected.ordinal()]),358,86);
+        EmerxldArt.profession(g,selected,352,72,234,46);
+        EmerxldArt.icon(g,selected,358,84,20);
         text(g,selected.label().toUpperCase(java.util.Locale.ROOT),382,81,WHITE);
         text(g,available?"Niveau "+level(selected)+" / 200":"Niveau —",382,98,GREEN);
         if(tab==0) detail(g);
