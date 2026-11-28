@@ -12,6 +12,7 @@ public final class Emerxld {
     public static final String MOD_ID = "emerxld";
     public Emerxld(IEventBus modBus) {
         ProfessionalEquipment.register(modBus);
+        fr.selii0z.emerxld.materials.ProfessionMaterials.register(modBus);
         ProfileLifecycle.register();
         ProfessionEvents.register();
         modBus.addListener(ProfileNetwork::register);

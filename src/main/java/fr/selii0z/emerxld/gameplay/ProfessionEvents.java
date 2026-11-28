@@ -73,7 +73,9 @@ public final class ProfessionEvents {
             ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
             int before = progress.level();
             long enhanced = SkillEffects.enhanceXp(player, profession, progress, xp);
-            progress.grantXp(ExperienceLimiter.allow(player, profession, enhanced));
+            long allowed = ExperienceLimiter.allow(player, profession, enhanced);
+            progress.grantXp(allowed);
+            fr.selii0z.emerxld.materials.MaterialDiscovery.tryDiscover(player, profession, progress, Math.min(xp, allowed));
             if (progress.level() > before) {
                 player.sendSystemMessage(Component.translatable("emerxld.level_up", profession.label(), progress.level()));
             }

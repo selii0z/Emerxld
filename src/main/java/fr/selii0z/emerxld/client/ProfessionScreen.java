@@ -97,12 +97,27 @@ public final class ProfessionScreen extends Screen {
         text(g,available?"Niveau "+level(selected)+" / 200":"Niveau —",382,98,GREEN);
         if(tab==0) detail(g);
         else if(tab==1) skills(g);
+        else if(tab==2) materials(g);
         else {
             text(g,TABS[tab].toUpperCase(java.util.Locale.ROOT),357,132,GOLD);
             text(g,"Module en développement",357,153,MUTED);
         }
         text(g,"Échap : fermer",510,317,MUTED);
         g.pose().popPose();
+    }
+    private void materials(GuiGraphics g){
+        text(g,"RESSOURCES EXCLUSIVES",357,129,GOLD);
+        for(var tier:fr.selii0z.emerxld.materials.MaterialTier.values()){
+            int y=146+tier.ordinal()*49;
+            var stack=fr.selii0z.emerxld.materials.ProfessionMaterials.stack(selected,tier);
+            boolean unlocked=available&&level(selected)>=tier.level();
+            panel(g,351,y,236,44,unlocked?0xff203d2c:PANEL,unlocked?GREEN:EDGE);
+            g.renderItem(stack,358,y+12);
+            text(g,font.plainSubstrByWidth(stack.getHoverName().getString(),198),380,y+7,WHITE);
+            text(g,"Niveau "+tier.level()+" • "+(unlocked?"Découverte possible":"Verrouillé"),380,y+20,unlocked?GREEN:MUTED);
+            text(g,tier.label(),380,y+31,GOLD);
+        }
+        text(g,"Journal des découvertes à venir",357,299,MUTED);
     }
     private int rank(int b,int n){return ranks[selected.ordinal()*SkillCatalog.COUNT+SkillCatalog.index(b,n)];}
     private int remaining(){

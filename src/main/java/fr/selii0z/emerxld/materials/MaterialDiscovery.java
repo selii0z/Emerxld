@@ -1,0 +1,28 @@
+package fr.selii0z.emerxld.materials;
+import fr.selii0z.emerxld.progression.*;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+public final class MaterialDiscovery {
+    private MaterialDiscovery(){}
+    public static void tryDiscover(ServerPlayer player,Profession p,ProfessionProgress progress,long rawAccepted){
+        if(rawAccepted<=0||progress.level()<75)return;
+        int points=0;
+        int[] ranks=progress.ranks();
+        for(int i=10;i<15;i++)points+=ranks[i];
+        // Highest rarity first, at most one resource from an accepted action.
+        for(int i=MaterialTier.values().length-1;i>=0;i--){
+            MaterialTier tier=MaterialTier.values()[i];
+            double chance=DiscoveryChance.chance(tier,progress.level(),points,rawAccepted);
+            if(chance<=0||player.getRandom().nextDouble()>=chance)continue;
+            ItemStack reward=ProfessionMaterials.stack(p,tier);
+            Component name=reward.getHoverName();
+            player.getInventory().add(reward);
+            if(!reward.isEmpty())player.drop(reward,false);
+            if(tier!=MaterialTier.RARE)
+                player.sendSystemMessage(Component.translatable("emerxld.material.discovery",name));
+            return;
+        }
+    }
+}
