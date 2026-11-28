@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:flowers",
+    "minecraft:fern",
+    "minecraft:large_fern"
+  ]
+}

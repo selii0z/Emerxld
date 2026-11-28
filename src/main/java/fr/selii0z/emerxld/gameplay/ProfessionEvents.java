@@ -1,0 +1,137 @@
+package fr.selii0z.emerxld.gameplay;
+
+import com.mojang.logging.LogUtils;
+import fr.selii0z.emerxld.progression.*;
+import fr.selii0z.emerxld.storage.ProfileLifecycle;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.living.*;
+import net.neoforged.neoforge.event.entity.player.*;
+import org.slf4j.Logger;
+import java.io.IOException;
+
+public final class ProfessionEvents {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final TagKey<Block> ORES = blockTag("c", "ores");
+    private static final TagKey<Block> HERBS = blockTag("emerxld", "herbs");
+    private static final TagKey<Block> BUILDING = blockTag("emerxld", "building");
+    private static final TagKey<Item> JEWELRY = itemTag("emerxld", "jewelry");
+    private static final TagKey<Item> ENGINEERING = itemTag("emerxld", "engineering");
+    private static final TagKey<Item> COOKING = itemTag("emerxld", "cooking");
+    private static final TagKey<Item> FORGING = itemTag("emerxld", "forging");
+    private static final TagKey<Item> ARMOR = itemTag("emerxld", "armor");
+    private ProfessionEvents() {}
+
+    private static TagKey<Block> blockTag(String ns, String path) {
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ns, path));
+    }
+    private static TagKey<Item> itemTag(String ns, String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ns, path));
+    }
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfessionEvents::onBreak);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfessionEvents::onPlace);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfessionEvents::onFish);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfessionEvents::onDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ProfessionEvents::onBreed);
+        NeoForge.EVENT_BUS.addListener(ProfessionEvents::onCraft);
+        NeoForge.EVENT_BUS.addListener(ProfessionEvents::onSmelt);
+        NeoForge.EVENT_BUS.addListener(ProfessionEvents::onEnchant);
+    }
+    private static boolean eligible(Entity entity) {
+        return entity instanceof ServerPlayer p && !(p instanceof FakePlayer)
+            && !p.isCreative() && !p.isSpectator();
+    }
+
+    /** Only trusted server-side actions may call this entry point. */
+    public static void award(Entity entity, Profession profession, long xp) {
+        if (!eligible(entity) || xp <= 0) return;
+        ServerPlayer player = (ServerPlayer) entity;
+        try {
+            ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
+            int before = progress.level();
+            progress.grantXp(xp);
+            if (progress.level() > before) {
+                player.sendSystemMessage(Component.translatable("emerxld.level_up", profession.label(), progress.level()));
+            }
+        } catch (IOException e) {
+            LOGGER.error("Cannot grant EMERXLD XP for {}", player.getUUID(), e);
+        }
+    }
+
+    private static void onBreak(BlockEvent.BreakEvent e) {
+        if (e.isCanceled() || !eligible(e.getPlayer())) return;
+        BlockState s = e.getState();
+        Block b = s.getBlock();
+        if (s.is(ORES)) {
+            if (!e.getPlayer().hasCorrectToolForDrops(s)) return;
+            int xp = s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE)
+                || s.is(Blocks.EMERALD_ORE) || s.is(Blocks.DEEPSLATE_EMERALD_ORE)
+                || s.is(Blocks.ANCIENT_DEBRIS) ? 50 : 12;
+            award(e.getPlayer(), Profession.MINER, xp);
+        } else if (s.is(BlockTags.LOGS)) {
+            award(e.getPlayer(), Profession.LUMBERJACK, 5);
+        } else if (b instanceof CropBlock crop) {
+            if (crop.isMaxAge(s)) award(e.getPlayer(), Profession.FARMER, 5);
+        } else if (s.is(Blocks.NETHER_WART)) {
+            if (s.getValue(NetherWartBlock.AGE) == 3) award(e.getPlayer(), Profession.FARMER, 8);
+        } else if (s.is(HERBS)) {
+            award(e.getPlayer(), Profession.HERBALIST, 3);
+        }
+    }
+    private static void onPlace(BlockEvent.EntityPlaceEvent e) {
+        if (!e.isCanceled() && e.getPlacedBlock().is(BUILDING))
+            award(e.getEntity(), Profession.ARCHITECT, 1);
+    }
+    private static void onFish(ItemFishedEvent e) {
+        if (!e.isCanceled() && e.getDrops().stream().anyMatch(s -> !s.isEmpty()))
+            award(e.getEntity(), Profession.FISHER, 25);
+    }
+    private static void onDeath(LivingDeathEvent e) {
+        if (e.isCanceled() || !(e.getEntity() instanceof Mob)) return;
+        if (e.getEntity() instanceof Enemy)
+            award(e.getSource().getEntity(), Profession.HUNTER, 15);
+        else if (e.getEntity() instanceof Animal animal && !animal.isBaby())
+            award(e.getSource().getEntity(), Profession.HUNTER, 5);
+    }
+    private static void onBreed(BabyEntitySpawnEvent e) {
+        if (!e.isCanceled() && e.getChild() != null && e.getParentA() instanceof Animal)
+            award(e.getCausedByPlayer(), Profession.BREEDER, 30);
+    }
+    private static void onCraft(PlayerEvent.ItemCraftedEvent e) {
+        ItemStack stack = e.getCrafting();
+        if (stack.isEmpty()) return;
+        Item item = stack.getItem();
+        int count = Math.min(stack.getCount(), 64);
+        if (stack.is(JEWELRY)) award(e.getEntity(), Profession.JEWELER, 25L * count);
+        else if (stack.is(ENGINEERING)) award(e.getEntity(), Profession.ENGINEER, 20L * count);
+        else if (stack.is(ARMOR) || item instanceof ArmorItem || item instanceof ShieldItem)
+            award(e.getEntity(), Profession.ARMORER, 40L * count);
+        else if (stack.is(FORGING) || item instanceof DiggerItem || item instanceof SwordItem)
+            award(e.getEntity(), Profession.BLACKSMITH, 25L * count);
+        else if (stack.is(COOKING)) award(e.getEntity(), Profession.COOK, 8L * count);
+    }
+    private static void onSmelt(PlayerEvent.ItemSmeltedEvent e) {
+        ItemStack stack = e.getSmelting();
+        if (stack.is(COOKING)) award(e.getEntity(), Profession.COOK, 5L * Math.min(stack.getCount(), 64));
+    }
+    private static void onEnchant(PlayerEnchantItemEvent e) {
+        if (!e.getEnchantments().isEmpty())
+            award(e.getEntity(), Profession.ENCHANTER, 20L * e.getEnchantments().size());
+    }
+}
