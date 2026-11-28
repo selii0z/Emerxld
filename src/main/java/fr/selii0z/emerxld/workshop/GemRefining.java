@@ -24,6 +24,9 @@ final class GemRefining {
         else return false;
         e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
         if(!(e.getEntity() instanceof ServerPlayer p)||p instanceof FakePlayer||p.isCreative()||p.isSpectator())return true;
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses()){
+            p.sendSystemMessage(Component.literal("EMERXLD — Service désactivé sur ce serveur."));return true;
+        }
         try{
             var progress=ProfileLifecycle.profile(p).get(Profession.JEWELER);
             int cost=AdvancedSkills.gemCost(progress.ranks());

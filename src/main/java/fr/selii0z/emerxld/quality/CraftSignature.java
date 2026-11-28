@@ -22,9 +22,10 @@ public final class CraftSignature {
         return Math.clamp(tag.getInt("bonus"),0,quality(stack).maxBonus());
     }
     public static int effectivePoints(ServerPlayer player,Profession profession,ProfessionProgress progress){
-        int points=SkillBonuses.qualityPoints(profession,progress.ranks());
+        var settings=fr.selii0z.emerxld.server.ServerOptions.get(player.getServer());
+        int points=settings.skillBonuses()?SkillBonuses.qualityPoints(profession,progress.ranks()):0;
         var toolTier=fr.selii0z.emerxld.equipment.ProfessionalTools.activeTier(player,profession,progress);
-        int qualityBonus=fr.selii0z.emerxld.equipment.SpecialtyEffects.qualityPoints(profession,toolTier);
+        int qualityBonus=settings.gearBonuses()?fr.selii0z.emerxld.equipment.SpecialtyEffects.qualityPoints(profession,toolTier):0;
         return Math.min(20,points+qualityBonus);
     }
     public static void stamp(ItemStack result,ItemStack previous,ServerPlayer player,Profession profession,ProfessionProgress progress){

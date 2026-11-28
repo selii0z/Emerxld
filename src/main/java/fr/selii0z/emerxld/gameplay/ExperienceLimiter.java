@@ -20,8 +20,9 @@ final class ExperienceLimiter {
         MinecraftServer server = p.getServer();
         if (server == null || requested <= 0) return 0;
         long now = server.overworld().getGameTime();
-        double perSecond = rate(profession);
-        double capacity = perSecond * 30;
+        var settings=fr.selii0z.emerxld.server.ServerOptions.get(server);
+        double perSecond = rate(profession)*settings.rateMultiplier();
+        double capacity = perSecond * settings.burstSeconds();
         var profiles = SERVERS.computeIfAbsent(server, ignored -> new HashMap<>());
         var buckets = profiles.computeIfAbsent(p.getUUID(), ignored -> new EnumMap<>(Profession.class));
         Bucket bucket = buckets.computeIfAbsent(profession, ignored -> new Bucket(now, capacity));

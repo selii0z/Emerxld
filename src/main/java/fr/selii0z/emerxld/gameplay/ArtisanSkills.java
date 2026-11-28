@@ -22,12 +22,14 @@ final class ArtisanSkills {
     private ArtisanSkills(){}
     static void register(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ArtisanSkills::survey);}
     static void enchant(ServerPlayer p){
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses())return;
         try{
             int chance=AdvancedSkills.lapisRefundChance(ProfileLifecycle.profile(p).get(Profession.ENCHANTER).ranks());
             if(p.getRandom().nextInt(100)<chance)give(p,new ItemStack(Items.LAPIS_LAZULI));
         }catch(IOException ignored){}
     }
     static void engineering(ServerPlayer p,ItemStack crafted){
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses())return;
         if(!(crafted.is(Items.REPEATER)||crafted.is(Items.COMPARATOR)||crafted.is(Items.REDSTONE_TORCH)))return;
         if(crafted.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)||crafted.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME))return;
         try{
@@ -49,6 +51,7 @@ final class ArtisanSkills {
         if(definition==null||definition.profession()!=Profession.ARCHITECT)return;
         e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
         if(!(e.getEntity() instanceof ServerPlayer p)||!ProfessionEvents.eligible(p))return;
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses()){tell(p,"Compétence désactivée sur ce serveur.");return;}
         try{
             var progress=ProfileLifecycle.profile(p).get(Profession.ARCHITECT);
             int range=AdvancedSkills.surveyRange(progress.ranks());

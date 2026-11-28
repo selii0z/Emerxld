@@ -23,6 +23,9 @@ final class RepairService {
         if(required==null||!reagent.is(required))return false;
         e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
         if(!(e.getEntity() instanceof ServerPlayer player)||player instanceof FakePlayer||player.isCreative()||player.isSpectator())return true;
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).skillBonuses()){
+            player.sendSystemMessage(Component.literal("EMERXLD — Service désactivé sur ce serveur."));return true;
+        }
         try{
             int percent=AdvancedSkills.repairPercent(p,ProfileLifecycle.profile(player).get(p).ranks());
             int amount=AdvancedSkills.repairAmount(target.getMaxDamage(),target.getDamageValue(),percent);

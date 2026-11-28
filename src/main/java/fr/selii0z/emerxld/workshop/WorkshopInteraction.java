@@ -67,7 +67,7 @@ final class WorkshopInteraction {
         }
         // Allocate identity and quality only after all eligibility and cost checks.
         fr.selii0z.emerxld.quality.CraftSignature.stamp(result,held,player,profession,progress);
-        int saving=fr.selii0z.emerxld.progression.SkillBonuses.savingChance(profession,progress.ranks());
+        int saving=fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).skillBonuses()?fr.selii0z.emerxld.progression.SkillBonuses.savingChance(profession,progress.ranks()):0;
         boolean saved=false;
         for(var cost:costs){
             int left=cost.count();

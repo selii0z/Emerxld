@@ -39,7 +39,7 @@ final class AdvancedHarvest {
         NeoForge.EVENT_BUS.addListener(AdvancedHarvest::stop);
     }
     static void remember(BlockEvent.BreakEvent e,Profession p,long allowed){
-        if(allowed>0&&e.getPlayer() instanceof ServerPlayer player&&e.getLevel() instanceof ServerLevel level)
+        if(allowed>0&&e.getPlayer() instanceof ServerPlayer player&&e.getLevel() instanceof ServerLevel level&&fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).advancedSkills()&&fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).skillBonuses())
             BREAKS.put(player,new BreakToken(level,e.getPos().immutable(),e.getState(),p,level.getGameTime()));
     }
     private static boolean enqueue(MinecraftServer server,Runnable task){
@@ -154,6 +154,7 @@ final class AdvancedHarvest {
     static void rememberBirth(BabyEntitySpawnEvent e){
         if(!(e.getCausedByPlayer() instanceof ServerPlayer p)||!(e.getParentA() instanceof Animal a)||
            !(e.getParentB() instanceof Animal b)||e.getChild()==null)return;
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses())return;
         AgeableMob child=e.getChild();
         if(!BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()).getNamespace().equals("minecraft")||
            !BuiltInRegistries.ENTITY_TYPE.getKey(b.getType()).getNamespace().equals("minecraft"))return;

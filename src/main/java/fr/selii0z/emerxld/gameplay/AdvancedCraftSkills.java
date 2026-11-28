@@ -27,7 +27,7 @@ final class AdvancedCraftSkills {
         NeoForge.EVENT_BUS.addListener(AdvancedCraftSkills::finish);
     }
     static void rememberKill(LivingDeathEvent e){
-        if(e.getSource().getEntity() instanceof ServerPlayer p)KILLS.put(e.getEntity(),p.getUUID());
+        if(e.getSource().getEntity() instanceof ServerPlayer p&&fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()&&fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses())KILLS.put(e.getEntity(),p.getUUID());
     }
     private static void drops(LivingDropsEvent e){
         UUID accepted=KILLS.remove(e.getEntity());
@@ -51,6 +51,7 @@ final class AdvancedCraftSkills {
     }
     private static void finish(LivingEntityUseItemEvent.Finish e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!ProfessionEvents.eligible(p))return;
+        if(!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).advancedSkills()||!fr.selii0z.emerxld.server.ServerOptions.get(p.getServer()).skillBonuses())return;
         ItemStack used=e.getItem();
         try{
             var profile=ProfileLifecycle.profile(p);

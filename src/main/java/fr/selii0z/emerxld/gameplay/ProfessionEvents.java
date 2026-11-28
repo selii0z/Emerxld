@@ -75,7 +75,8 @@ public final class ProfessionEvents {
         try {
             ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
             int before = progress.level();
-            long balanced = ProfessionBalance.scale(profession,xp);
+            long balanced = fr.selii0z.emerxld.server.ServerOptions.get(player.getServer()).scaleXp(profession,ProfessionBalance.scale(profession,xp));
+            if(balanced==0)return 0;
             long enhanced = SkillEffects.enhanceXp(player, profession, progress, balanced);
             long allowed = ExperienceLimiter.allow(player, profession, enhanced);
             progress.grantXp(allowed);
