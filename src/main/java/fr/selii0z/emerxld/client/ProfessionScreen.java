@@ -24,7 +24,8 @@ public final class ProfessionScreen extends Screen {
     private Profession selected=Profession.MINER;
     private int scroll=0, tab=0, ticks=0;
     private long[] xp = new long[Profession.values().length];
-    private boolean received, available, confirmReset;
+    private boolean received, available, confirmReset, wipeAllowed,confirmWipe,globalRanking=true;
+    private fr.selii0z.emerxld.ranking.RankingNetwork.Result ranking;
     private int branch, collectionPage,rewardPage;
     private long[] rewardMasks=new long[Profession.values().length];
     private int[] collectionClaims=new int[Profession.values().length];
@@ -33,8 +34,8 @@ public final class ProfessionScreen extends Screen {
     public ProfessionScreen() { super(Component.literal("EMERXLD")); }
     @Override protected void init() { request(); }
     private void request() { if (minecraft != null && minecraft.getConnection()!=null) PacketDistributor.sendToServer(new ProfileNetwork.Request()); }
-    @Override public void tick() { if (++ticks % 40 == 0) request(); }
-    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); rewardMasks=snapshot.rewardMasks(); collectionClaims=snapshot.collectionClaims(); }
+    @Override public void tick() { if (++ticks % 40 == 0) request(); if(tab==4&&ticks%200==0)requestRanking(); }
+    public void accept(ProfileNetwork.Snapshot snapshot) { received=true; available=snapshot.available(); xp=snapshot.xp(); ranks=snapshot.ranks(); discoveries=snapshot.discoveries(); rewardMasks=snapshot.rewardMasks(); collectionClaims=snapshot.collectionClaims(); wipeAllowed=snapshot.wipeAllowed(); }
     @Override public boolean isPauseScreen() { return false; }
     private float scale() { return Math.min((width-12f)/W,(height-12f)/H); }
     private float left() { return (width-W*scale())/2f; }
@@ -102,12 +103,55 @@ public final class ProfessionScreen extends Screen {
         else if(tab==1) skills(g);
         else if(tab==2) materials(g);
         else if(tab==3) rewards(g);
+        else if(tab==4) rankings(g);
+        else if(tab==5) settings(g);
         else {
             text(g,TABS[tab].toUpperCase(java.util.Locale.ROOT),357,132,GOLD);
             text(g,"Module en développement",357,153,MUTED);
         }
         text(g,"Échap : fermer",510,317,MUTED);
         g.pose().popPose();
+    }
+    private void requestRanking(){
+        if(minecraft!=null&&minecraft.getConnection()!=null)
+            PacketDistributor.sendToServer(new fr.selii0z.emerxld.ranking.RankingNetwork.Request(globalRanking?-1:selected.ordinal()));
+    }
+    public void acceptRanking(fr.selii0z.emerxld.ranking.RankingNetwork.Result result){
+        if(result.profession()==(globalRanking?-1:selected.ordinal()))ranking=result;
+    }
+    private void rankings(GuiGraphics g){
+        panel(g,351,125,116,20,globalRanking?0xff28543d:PANEL,EDGE);text(g,"Général",357,131,WHITE);
+        panel(g,471,125,116,20,!globalRanking?0xff28543d:PANEL,EDGE);text(g,"Par métier",477,131,WHITE);
+        if(ranking==null){text(g,"Chargement du classement...",357,155,MUTED);return;}
+        text(g,"Votre rang : "+(ranking.ownRank()>0?ranking.ownRank():"—")+" / "+ranking.total(),357,151,GOLD);
+        int row=0;
+        for(var entry:ranking.entries()){
+            int y=164+row*14;row++;
+            boolean self=minecraft!=null&&minecraft.player!=null&&entry.name().equals(minecraft.player.getGameProfile().getName());
+            panel(g,351,y,236,13,self?0xff28543d:PANEL,EDGE);
+            text(g,"#"+row,357,y+2,GOLD);
+            text(g,font.plainSubstrByWidth(entry.name(),130),383,y+2,WHITE);
+            text(g,"Niv. "+entry.level(),523,y+2,MUTED);
+        }
+    }
+    private void settings(GuiGraphics g){
+        long totalXp=0;int found=0,rewardCount=0,spent=0;
+        for(long v:xp)totalXp+=v;
+        for(long v:discoveries)found+=Long.bitCount(v);
+        for(long v:rewardMasks)rewardCount+=Long.bitCount(v);
+        for(int v:collectionClaims)rewardCount+=Integer.bitCount(v);
+        for(int v:ranks)spent+=v;
+        text(g,"STATISTIQUES PERSONNELLES",357,129,GOLD);
+        text(g,available?"XP totale : "+totalXp:"XP totale : —",357,148,WHITE);
+        text(g,available?"Collections : "+found+" / 750":"Collections : —",357,163,WHITE);
+        text(g,available?"Récompenses : "+rewardCount+" / 435":"Récompenses : —",357,178,WHITE);
+        text(g,available?"Points investis : "+spent+" / 600":"Points investis : —",357,193,WHITE);
+        text(g,"WIPE DU PROFIL",357,221,0xffe79a87);
+        text(g,"Niveaux, compétences, collections,",357,237,MUTED);
+        text(g,"titres et récompenses seront effacés.",357,249,MUTED);
+        text(g,"Les objets restent dans l'inventaire.",357,261,MUTED);
+        panel(g,351,282,236,25,wipeAllowed?0xff552c2b:PANEL,wipeAllowed?0xffc46a5a:EDGE);
+        text(g,!wipeAllowed?"Désactivé par le serveur":confirmWipe?"CONFIRMER LE WIPE DÉFINITIF":"Réinitialiser mon profil",357,290,wipeAllowed?WHITE:MUTED);
     }
     private void rewards(GuiGraphics g){
         text(g,"RÉCOMPENSES À RÉCUPÉRER",357,125,GOLD);
@@ -202,11 +246,21 @@ public final class ProfessionScreen extends Screen {
         double x=(mx-left())/scale(),y=(my-top())/scale();
         if(button==0 && x>=7&&x<113&&y>=70&&y<244){
             int index=(int)(y-70)/29;
-            if(index<TABS.length&&(y-70)%29<25){tab=index;confirmReset=false;return true;}
+            if(index<TABS.length&&(y-70)%29<25){tab=index;confirmReset=false;confirmWipe=false;if(tab==4){ranking=null;requestRanking();}return true;}
         }
         if(button==0 && x>=LIST_X&&x<LIST_X+LIST_W-8&&y>=LIST_Y&&y<LIST_Y+VISIBLE*ROW){
             int row=(int)(y-LIST_Y)/ROW;
-            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;collectionPage=0;rewardPage=0;confirmReset=false;return true;}
+            if((y-LIST_Y)%ROW<25){selected=Profession.values()[scroll+row];branch=0;collectionPage=0;rewardPage=0;confirmReset=false;if(tab==4&&!globalRanking){ranking=null;requestRanking();}return true;}
+        }
+        if(button==0&&tab==4&&y>=125&&y<145&&x>=351&&x<587){
+            globalRanking=x<469;ranking=null;requestRanking();return true;
+        }
+        if(button==0&&tab==5&&x>=351&&x<587&&y>=282&&y<307){
+            if(available&&wipeAllowed){
+                if(confirmWipe){PacketDistributor.sendToServer(new fr.selii0z.emerxld.ranking.RankingNetwork.Wipe());confirmWipe=false;}
+                else confirmWipe=true;
+            }
+            return true;
         }
         if(button==0&&tab==3&&x>=351&&x<587){
             int[] levels=RewardMilestones.levels();

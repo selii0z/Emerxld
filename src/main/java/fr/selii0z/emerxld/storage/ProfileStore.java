@@ -114,7 +114,8 @@ public final class ProfileStore {
     }
     public void wipe(UUID id) throws IOException {
         PlayerProfessions profile = get(id);
+        Properties before=encode(profile);
         profile.wipe();
-        save(id);
+        try{save(id);}catch(IOException e){decode(before,profile);throw e;}
     }
 }

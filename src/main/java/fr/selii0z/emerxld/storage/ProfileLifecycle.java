@@ -30,6 +30,7 @@ public final class ProfileLifecycle {
         MinecraftServer server = event.getServer();
         STORES.put(server, new ProfileStore(server.getWorldPath(LevelResource.ROOT).resolve("emerxld").resolve("profiles")));
         TICKS.put(server, 0);
+        fr.selii0z.emerxld.server.ServerOptions.load(server);
     }
     public static PlayerProfessions profile(ServerPlayer player) throws IOException {
         ProfileStore store = STORES.get(player.getServer());
@@ -43,14 +44,14 @@ public final class ProfileLifecycle {
     }
     private static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            try { profile(player); }
+            try { fr.selii0z.emerxld.ranking.LeaderboardData.get(player.getServer()).record(player,profile(player)); }
             catch (IOException e) { LOGGER.error("Cannot load EMERXLD profile for {}", player.getUUID(), e); }
         }
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ProfileStore store = STORES.get(player.getServer());
-            if (store != null) try { store.unload(player.getUUID()); }
+            if (store != null) try { fr.selii0z.emerxld.ranking.LeaderboardData.get(player.getServer()).record(player,profile(player)); store.unload(player.getUUID()); }
             catch (IOException e) { LOGGER.error("Cannot save EMERXLD profile for {}", player.getUUID(), e); }
         }
     }
@@ -59,6 +60,7 @@ public final class ProfileLifecycle {
         ProfileStore store = STORES.get(server);
         if (store == null) return;
         int ticks = TICKS.getOrDefault(server, 0) + 1;
+        if(ticks%200==0)refreshRanks(server);
         if (ticks >= 600) {
             flush(store);
             ticks = 0;
@@ -66,9 +68,22 @@ public final class ProfileLifecycle {
         TICKS.put(server, ticks);
     }
     private static void stop(ServerStoppingEvent event) {
+        refreshRanks(event.getServer());
+        fr.selii0z.emerxld.server.ServerOptions.clear(event.getServer());
         ProfileStore store = STORES.remove(event.getServer());
         TICKS.remove(event.getServer());
         if (store != null) flush(store);
+    }
+    public static void refreshRanks(MinecraftServer server){
+        for(ServerPlayer player:server.getPlayerList().getPlayers())try{
+            fr.selii0z.emerxld.ranking.LeaderboardData.get(server).record(player,profile(player));
+        }catch(IOException e){LOGGER.warn("Cannot refresh ranking for {}",player.getUUID(),e);}
+    }
+    public static void wipeProfile(ServerPlayer player)throws IOException{
+        ProfileStore store=STORES.get(player.getServer());
+        if(store==null)throw new IOException("Profile store unavailable");
+        store.wipe(player.getUUID());
+        fr.selii0z.emerxld.ranking.LeaderboardData.get(player.getServer()).record(player,profile(player));
     }
     private static void flush(ProfileStore store) {
         try { store.saveAll(); }

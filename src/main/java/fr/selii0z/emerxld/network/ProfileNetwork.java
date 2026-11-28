@@ -36,7 +36,7 @@ public final class ProfileNetwork {
         public static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC = StreamCodec.unit(new Request());
         @Override public Type<Request> type() { return TYPE; }
     }
-    public record Snapshot(boolean available, long[] xp, int[] ranks,long[] discoveries,long[] rewardMasks,int[] collectionClaims) implements CustomPacketPayload {
+    public record Snapshot(boolean available, long[] xp, int[] ranks,long[] discoveries,long[] rewardMasks,int[] collectionClaims,boolean wipeAllowed) implements CustomPacketPayload {
         public static final Type<Snapshot> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("emerxld","profile_snapshot"));
         public Snapshot { xp = xp.clone(); if (xp.length != Profession.values().length) throw new IllegalArgumentException("Invalid profile size"); ranks=ranks.clone(); if(ranks.length!=Profession.values().length*SkillCatalog.COUNT) throw new IllegalArgumentException("Invalid rank size"); discoveries=discoveries.clone(); if(discoveries.length!=xp.length)throw new IllegalArgumentException("Invalid discoveries size"); rewardMasks=rewardMasks.clone(); collectionClaims=collectionClaims.clone(); if(rewardMasks.length!=xp.length||collectionClaims.length!=xp.length)throw new IllegalArgumentException("Invalid reward size"); }
         @Override public long[] xp() { return xp.clone(); }
@@ -45,7 +45,7 @@ public final class ProfileNetwork {
         @Override public long[] rewardMasks(){return rewardMasks.clone();}
         @Override public int[] collectionClaims(){return collectionClaims.clone();}
         public static final StreamCodec<RegistryFriendlyByteBuf, Snapshot> CODEC = StreamCodec.of(
-            (buf, data) -> { buf.writeBoolean(data.available); for (long value : data.xp) buf.writeVarLong(value); for(int rank:data.ranks)buf.writeByte(rank); for(long mask:data.discoveries)buf.writeVarLong(mask); for(long mask:data.rewardMasks)buf.writeVarLong(mask); for(int mask:data.collectionClaims)buf.writeByte(mask); },
+            (buf, data) -> { buf.writeBoolean(data.available); for (long value : data.xp) buf.writeVarLong(value); for(int rank:data.ranks)buf.writeByte(rank); for(long mask:data.discoveries)buf.writeVarLong(mask); for(long mask:data.rewardMasks)buf.writeVarLong(mask); for(int mask:data.collectionClaims)buf.writeByte(mask); buf.writeBoolean(data.wipeAllowed); },
             buf -> { boolean ok = buf.readBoolean(); long[] values = new long[Profession.values().length];
                 for(int i=0;i<values.length;i++) values[i] = Math.clamp(buf.readVarLong(), 0L, LevelCurve.maxXp());
                 int[] ranks=new int[values.length*SkillCatalog.COUNT];
@@ -54,11 +54,11 @@ public final class ProfileNetwork {
                 long[] rewards=new long[values.length]; int[] claims=new int[values.length];
                 for(int i=0;i<values.length;i++)rewards[i]=buf.readVarLong()&((1L<<RewardMilestones.levels().length)-1);
                 for(int i=0;i<values.length;i++)claims[i]=buf.readUnsignedByte()&31;
-                return new Snapshot(ok, values,ranks,discoveries,rewards,claims); });
+                return new Snapshot(ok, values,ranks,discoveries,rewards,claims,buf.readBoolean()); });
         @Override public Type<Snapshot> type() { return TYPE; }
     }
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("4");
+        var registrar = event.registrar("5");
         registrar.playToServer(Request.TYPE, Request.CODEC, (data, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             long now = player.serverLevel().getGameTime();
@@ -90,9 +90,10 @@ public final class ProfileNetwork {
             fr.selii0z.emerxld.rewards.RewardService.claim(player,Profession.values()[data.profession],data.milestone,data.collection);
             send(player);
         });
+        fr.selii0z.emerxld.ranking.RankingNetwork.register(registrar);
         registrar.playToClient(Snapshot.TYPE, Snapshot.CODEC, (data, context) -> ClientProfile.receive(data));
     }
-    private static void send(ServerPlayer player){
+    public static void send(ServerPlayer player){
         long[] xp=new long[Profession.values().length];
         int[] ranks=new int[xp.length*SkillCatalog.COUNT];
         long[] discoveries=new long[xp.length],rewards=new long[xp.length];
@@ -108,6 +109,6 @@ public final class ProfileNetwork {
                 System.arraycopy(progress.ranks(),0,ranks,p.ordinal()*SkillCatalog.COUNT,SkillCatalog.COUNT);
             }
         }catch(IOException e){ok=false;}
-        PacketDistributor.sendToPlayer(player,new Snapshot(ok,xp,ranks,discoveries,rewards,claims));
+        PacketDistributor.sendToPlayer(player,new Snapshot(ok,xp,ranks,discoveries,rewards,claims,fr.selii0z.emerxld.server.ServerOptions.wipeAllowed(player.getServer())));
     }
 }
