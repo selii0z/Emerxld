@@ -1,3 +1,5 @@
 {
-  "emerxld.level_up": "EMERXLD — %s : niveau %s atteint !"
+  "emerxld.level_up": "EMERXLD — %s : niveau %s atteint !",
+  "key.emerxld.open": "Ouvrir EMERXLD",
+  "key.categories.emerxld": "EMERXLD"
 }

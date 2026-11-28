@@ -1,0 +1,3 @@
+# Socle 05 — Profession screen
+
+J (rebindable in Controls) opens the three-column screen. Mouse wheel scrolls the 15 professions, click selects one. Real XP is requested from the server at opening and every 40 client ticks; the read-only request carries no UUID or XP. The server returns only the requesting player's data and throttles requests. Errors are displayed as unavailable rather than showing invented progress. The Skills tab previews the three branches and earned points; other tabs explicitly indicate development status. Vanilla item icons and a simple emerald header are temporary; bespoke artwork from the approved mock-up and detailed reward/collection screens are not integrated yet. Compilation, dedicated server compatibility and GUI scaling require tests.
