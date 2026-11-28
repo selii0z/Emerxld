@@ -7,6 +7,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
@@ -52,8 +55,11 @@ public final class ProfessionEvents {
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onCraft);
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onSmelt);
         NeoForge.EVENT_BUS.addListener(ProfessionEvents::onEnchant);
+        NeoForge.EVENT_BUS.addListener(ProfessionEvents::onLogout);
+        NeoForge.EVENT_BUS.addListener(ProfessionEvents::onStop);
+        BrewingExperience.register();
     }
-    private static boolean eligible(Entity entity) {
+    static boolean eligible(Entity entity) {
         return entity instanceof ServerPlayer p && !(p instanceof FakePlayer)
             && !p.isCreative() && !p.isSpectator();
     }
@@ -65,7 +71,7 @@ public final class ProfessionEvents {
         try {
             ProfessionProgress progress = ProfileLifecycle.profile(player).get(profession);
             int before = progress.level();
-            progress.grantXp(xp);
+            progress.grantXp(ExperienceLimiter.allow(player, profession, xp));
             if (progress.level() > before) {
                 player.sendSystemMessage(Component.translatable("emerxld.level_up", profession.label(), progress.level()));
             }
@@ -75,28 +81,50 @@ public final class ProfessionEvents {
     }
 
     private static void onBreak(BlockEvent.BreakEvent e) {
-        if (e.isCanceled() || !eligible(e.getPlayer())) return;
+        if (e.isCanceled() || !(e.getLevel() instanceof ServerLevel level)) return;
+        boolean placed = PlacementHistory.get(level).removeResource(e.getPos());
+        if (!eligible(e.getPlayer())) return;
         BlockState s = e.getState();
         Block b = s.getBlock();
         if (s.is(ORES)) {
+            if (placed) return;
             if (!e.getPlayer().hasCorrectToolForDrops(s)) return;
             int xp = s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE)
                 || s.is(Blocks.EMERALD_ORE) || s.is(Blocks.DEEPSLATE_EMERALD_ORE)
                 || s.is(Blocks.ANCIENT_DEBRIS) ? 50 : 12;
             award(e.getPlayer(), Profession.MINER, xp);
         } else if (s.is(BlockTags.LOGS)) {
+            if (placed) return;
             award(e.getPlayer(), Profession.LUMBERJACK, 5);
         } else if (b instanceof CropBlock crop) {
             if (crop.isMaxAge(s)) award(e.getPlayer(), Profession.FARMER, 5);
         } else if (s.is(Blocks.NETHER_WART)) {
             if (s.getValue(NetherWartBlock.AGE) == 3) award(e.getPlayer(), Profession.FARMER, 8);
         } else if (s.is(HERBS)) {
+            if (placed) return;
             award(e.getPlayer(), Profession.HERBALIST, 3);
         }
     }
     private static void onPlace(BlockEvent.EntityPlaceEvent e) {
-        if (!e.isCanceled() && e.getPlacedBlock().is(BUILDING))
-            award(e.getEntity(), Profession.ARCHITECT, 1);
+        if (e.isCanceled() || !(e.getLevel() instanceof ServerLevel level)) return;
+        if (e instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+            for (var snapshot : multi.getReplacedBlockSnapshots())
+                recordPlacement(level, snapshot.getPos(), level.getBlockState(snapshot.getPos()), e.getEntity());
+        } else {
+            recordPlacement(level, e.getPos(), e.getPlacedBlock(), e.getEntity());
+        }
+    }
+    private static void recordPlacement(ServerLevel level, BlockPos pos, BlockState state, Entity actor) {
+        PlacementHistory history = PlacementHistory.get(level);
+        if (state.is(ORES) || state.is(BlockTags.LOGS) || state.is(HERBS)) history.markResource(pos);
+        if (eligible(actor) && state.is(BUILDING) && history.firstBuild(pos))
+            award(actor, Profession.ARCHITECT, 1);
+    }
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        if (e.getEntity() instanceof ServerPlayer player) ExperienceLimiter.remove(player);
+    }
+    private static void onStop(ServerStoppingEvent e) {
+        ExperienceLimiter.clear(e.getServer());
     }
     private static void onFish(ItemFishedEvent e) {
         if (!e.isCanceled() && e.getDrops().stream().anyMatch(s -> !s.isEmpty()))
