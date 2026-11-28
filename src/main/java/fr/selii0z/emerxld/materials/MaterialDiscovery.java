@@ -8,13 +8,11 @@ public final class MaterialDiscovery {
     private MaterialDiscovery(){}
     public static void tryDiscover(ServerPlayer player,Profession p,ProfessionProgress progress,long rawAccepted){
         if(rawAccepted<=0||progress.level()<75)return;
-        int points=0;
         int[] ranks=progress.ranks();
-        for(int i=10;i<15;i++)points+=ranks[i];
         // Highest rarity first, at most one resource from an accepted action.
         for(int i=MaterialTier.values().length-1;i>=0;i--){
             MaterialTier tier=MaterialTier.values()[i];
-            double chance=DiscoveryChance.chance(tier,progress.level(),points,rawAccepted);
+            double chance=DiscoveryChance.chance(tier,progress.level(),0,rawAccepted)*SkillBonuses.discoveryMultiplier(p,tier,ranks);
             chance*=fr.selii0z.emerxld.equipment.SpecialtyEffects.discoveryMultiplier(
                 p,tier,fr.selii0z.emerxld.equipment.ProfessionalTools.activeTier(player,p,progress));
             if(chance<=0||player.getRandom().nextDouble()>=chance)continue;

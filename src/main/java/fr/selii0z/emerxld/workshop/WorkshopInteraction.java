@@ -62,8 +62,11 @@ final class WorkshopInteraction {
         }
         // Allocate identity and quality only after all eligibility and cost checks.
         fr.selii0z.emerxld.quality.CraftSignature.stamp(result,held,player,profession,progress);
+        int saving=fr.selii0z.emerxld.progression.SkillBonuses.savingChance(profession,progress.ranks());
+        boolean saved=false;
         for(var cost:costs){
             int left=cost.count();
+            if(!saved&&left>1&&player.getRandom().nextInt(100)<saving){left--;saved=true;}
             for(int i=0;i<36&&left>0;i++){
                 ItemStack s=inv.getItem(i);
                 if(s.is(cost.item())){int used=Math.min(left,s.getCount());s.shrink(used);left-=used;}
@@ -77,6 +80,7 @@ final class WorkshopInteraction {
             progress.discover(43+fr.selii0z.emerxld.quality.CraftSignature.quality(result).ordinal());
         }
         message(player,"emerxld.workshop.success",result.getHoverName());
+        if(saved)player.sendSystemMessage(Component.literal("EMERXLD — Économie : une ressource préservée !"));
         message(player,"emerxld.quality.result",Component.translatable(fr.selii0z.emerxld.quality.CraftSignature.quality(result).translationKey()));
     }
     private static void message(ServerPlayer player,String key,Object... values){

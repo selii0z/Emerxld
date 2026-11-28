@@ -214,7 +214,9 @@ public final class ProfessionScreen extends Screen {
             int y=165+n*23,r=rank(branch,n);
             boolean unlocked=n==0||rank(branch,n-1)==4;
             panel(g,351,y,236,21,unlocked?0xff203d2c:PANEL,unlocked?EDGE:0xff293a30);
-            text(g,SkillCatalog.name(selected,branch,n),357,y+6,unlocked?WHITE:MUTED);
+            text(g,font.plainSubstrByWidth(SkillCatalog.name(selected,branch,n),166),357,y+2,unlocked?WHITE:MUTED);
+            String effect=SkillBonuses.description(selected,branch,n);
+            text(g,font.plainSubstrByWidth(effect,169),357,y+12,MUTED);
             for(int k=0;k<4;k++)g.fill(531+k*9,y+7,538+k*9,y+14,k<r?GREEN:0xff3a4d42);
             text(g,unlocked&&r<4?"+":r==4?"4":"-",574,y+6,unlocked?GREEN:MUTED);
         }
