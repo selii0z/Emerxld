@@ -2,7 +2,6 @@ package fr.selii0z.emerxld.progression;
 
 import java.util.BitSet;
 
-/** Server-side domain model; persistence and networking are separate. */
 public final class ProfessionProgress {
     private long xp;
     private final BitSet claimedRewards = new BitSet(LevelCurve.MAX_LEVEL + 1);
@@ -20,6 +19,19 @@ public final class ProfessionProgress {
         if (claimedRewards.get(milestone)) return false;
         claimedRewards.set(milestone);
         return true;
+    }
+    public int[] claimedMilestones() { return claimedRewards.stream().toArray(); }
+    public void restore(long savedXp, int[] milestones) {
+        if (savedXp < 0 || savedXp > LevelCurve.maxXp()) throw new IllegalArgumentException("invalid XP");
+        BitSet validated = new BitSet();
+        for (int m : milestones) {
+            if (m < 1 || m > LevelCurve.level(savedXp) || (m % 10 != 0 && m % 25 != 0) || validated.get(m))
+                throw new IllegalArgumentException("invalid milestone: " + m);
+            validated.set(m);
+        }
+        xp = savedXp;
+        claimedRewards.clear();
+        claimedRewards.or(validated);
     }
     public void wipe() { xp = 0; claimedRewards.clear(); }
 }

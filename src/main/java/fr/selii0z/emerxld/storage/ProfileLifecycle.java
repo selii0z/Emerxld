@@ -1,0 +1,72 @@
+package fr.selii0z.emerxld.storage;
+
+import com.mojang.logging.LogUtils;
+import fr.selii0z.emerxld.progression.PlayerProfessions;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+import java.io.IOException;
+import java.util.*;
+
+public final class ProfileLifecycle {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<MinecraftServer, ProfileStore> STORES = new IdentityHashMap<>();
+    private static final Map<MinecraftServer, Integer> TICKS = new IdentityHashMap<>();
+    private ProfileLifecycle() {}
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener(ProfileLifecycle::start);
+        NeoForge.EVENT_BUS.addListener(ProfileLifecycle::stop);
+        NeoForge.EVENT_BUS.addListener(ProfileLifecycle::login);
+        NeoForge.EVENT_BUS.addListener(ProfileLifecycle::logout);
+        NeoForge.EVENT_BUS.addListener(ProfileLifecycle::tick);
+    }
+    private static void start(ServerStartedEvent event) {
+        MinecraftServer server = event.getServer();
+        STORES.put(server, new ProfileStore(server.getWorldPath(LevelResource.ROOT).resolve("emerxld").resolve("profiles")));
+        TICKS.put(server, 0);
+    }
+    public static PlayerProfessions profile(ServerPlayer player) throws IOException {
+        ProfileStore store = STORES.get(player.getServer());
+        if (store == null) throw new IOException("EMERXLD profile store unavailable");
+        return store.get(player.getUUID());
+    }
+    private static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            try { profile(player); }
+            catch (IOException e) { LOGGER.error("Cannot load EMERXLD profile for {}", player.getUUID(), e); }
+        }
+    }
+    private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ProfileStore store = STORES.get(player.getServer());
+            if (store != null) try { store.unload(player.getUUID()); }
+            catch (IOException e) { LOGGER.error("Cannot save EMERXLD profile for {}", player.getUUID(), e); }
+        }
+    }
+    private static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        ProfileStore store = STORES.get(server);
+        if (store == null) return;
+        int ticks = TICKS.getOrDefault(server, 0) + 1;
+        if (ticks >= 600) {
+            flush(store);
+            ticks = 0;
+        }
+        TICKS.put(server, ticks);
+    }
+    private static void stop(ServerStoppingEvent event) {
+        ProfileStore store = STORES.remove(event.getServer());
+        TICKS.remove(event.getServer());
+        if (store != null) flush(store);
+    }
+    private static void flush(ProfileStore store) {
+        try { store.saveAll(); }
+        catch (IOException e) { LOGGER.error("EMERXLD profile save failed", e); }
+    }
+}
