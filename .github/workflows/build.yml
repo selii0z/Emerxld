@@ -15,7 +15,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: bash scripts/test-domain.sh
+      - name: Standalone Java tests
+        run: bash scripts/test-domain.sh
+      - name: Generate and verify textures
+        run: |
+          java -Djava.awt.headless=true scripts/GenerateTextures.java build/texture-verification
+          test "$(find build/texture-verification -name '*.png' | wc -l)" -eq 263
   build:
     needs: domain-tests
     runs-on: ubuntu-latest
@@ -29,8 +34,46 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - name: Compile and run domain smoke tests
-        run: gradle --no-daemon clean build smokeTests --stacktrace
+      - name: Compile and package
+        run: |
+          set -o pipefail
+          gradle --no-daemon clean build smokeTests --stacktrace 2>&1 | tee build-output.log
+      - name: Preserve build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: build-output.log
+          if-no-files-found: warn
+      - name: Verify mod contents
+        run: |
+          modjar="$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print -quit)"
+          test -n "$modjar"
+          jar tf "$modjar" > jar-contents.txt
+          grep -q '^META-INF/neoforge.mods.toml
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMERXLD-0.1.0-dev
+          path: build/libs/*.jar
+          if-no-files-found: error
+ jar-contents.txt
+          grep -q '^assets/emerxld/textures/gui/banner.png
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMERXLD-0.1.0-dev
+          path: build/libs/*.jar
+          if-no-files-found: error
+ jar-contents.txt
+          test "$(grep -c '^assets/emerxld/textures/.*\.png
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMERXLD-0.1.0-dev
+          path: build/libs/*.jar
+          if-no-files-found: error
+ jar-contents.txt)" -eq 263
       - name: Upload compiled mod
         uses: actions/upload-artifact@v4
         with:

@@ -126,9 +126,9 @@ final class AdvancedHarvest {
         BlockSnapshot snapshot=BlockSnapshot.create(level.dimension(),level,pos,3);
         if(!level.setBlock(pos,young,3))return;
         if(EventHooks.onBlockPlace(p,snapshot,Direction.UP)){
-            snapshot.restore(true,false);return;
+            snapshot.restore(3);return;
         }
-        if(!inv.getItem(slot).is(seed)){snapshot.restore(true,false);return;}
+        if(!inv.getItem(slot).is(seed)){snapshot.restore(3);return;}
         inv.getItem(slot).shrink(1);inv.setChanged();
     }
     private static void fell(ServerPlayer p,BreakToken token,int limit){
