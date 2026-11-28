@@ -15,6 +15,8 @@ public final class MaterialDiscovery {
         for(int i=MaterialTier.values().length-1;i>=0;i--){
             MaterialTier tier=MaterialTier.values()[i];
             double chance=DiscoveryChance.chance(tier,progress.level(),points,rawAccepted);
+            chance*=fr.selii0z.emerxld.equipment.SpecialtyEffects.discoveryMultiplier(
+                p,tier,fr.selii0z.emerxld.equipment.ProfessionalTools.activeTier(player,p,progress));
             if(chance<=0||player.getRandom().nextDouble()>=chance)continue;
             ItemStack reward=ProfessionMaterials.stack(p,tier);
             Component name=reward.getHoverName();

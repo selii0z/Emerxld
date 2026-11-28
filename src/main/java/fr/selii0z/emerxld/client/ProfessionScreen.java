@@ -238,7 +238,7 @@ public final class ProfessionScreen extends Screen {
             int x=357+tier.ordinal()*44;
             boolean unlocked=available&&level(selected)>=tier.level();
             panel(g,x,285,40,28,unlocked?0xff28543d:PANEL,unlocked?GREEN:EDGE);
-            g.renderItem(ProfessionalEquipment.stack(selected,tier),x+12,287);
+            g.renderItem(fr.selii0z.emerxld.equipment.ProfessionalTools.stack(selected,tier),x+12,287);
             text(g,Integer.toString(tier.level()),x+12,304,unlocked?GREEN:MUTED);
         }
     }

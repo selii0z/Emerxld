@@ -22,7 +22,7 @@ public final class ProfessionalTools {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("emerxld");
     private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,"emerxld");
     private static final Map<Definition,DeferredItem<Item>> TOOLS=new LinkedHashMap<>();
-    private static final Set<Profession> SUPPORTED=EnumSet.of(Profession.MINER,Profession.LUMBERJACK,Profession.FARMER,Profession.FISHER,Profession.HERBALIST);
+    private static final Set<Profession> SUPPORTED=EnumSet.allOf(Profession.class);
     static {
         for(Profession p:Profession.values())if(SUPPORTED.contains(p))for(EquipmentTier t:EquipmentTier.values()){
             Definition d=new Definition(p,t);
@@ -51,7 +51,9 @@ public final class ProfessionalTools {
             case FARMER -> new HoeItem(tier,props.attributes(HoeItem.createAttributes(tier,-3,0f)));
             case FISHER -> new FishingRodItem(props.durability(ToolStats.smallDurability(t)));
             case HERBALIST -> new ShearsItem(props.durability(ToolStats.smallDurability(t)));
-            default -> throw new IllegalArgumentException("unsupported profession");
+            case HUNTER -> new BowItem(props.durability(ToolStats.durability(t)));
+            case ARMORER -> new ShieldItem(props.durability(ToolStats.durability(t)));
+            case BREEDER,BLACKSMITH,ALCHEMIST,COOK,JEWELER,ENCHANTER,ENGINEER,ARCHITECT -> new Item(props.stacksTo(1));
         };
     }
     public static ItemStack stack(Profession p,EquipmentTier tier){
@@ -63,14 +65,23 @@ public final class ProfessionalTools {
         return null;
     }
     public static boolean matchesConversion(Profession p,ItemStack base){
-        if(base.isEmpty()||base.getCount()!=1||base.isDamaged()||base.isEnchanted())return false;
+        if(base.isEmpty()||base.getCount()!=1||base.isDamaged()||base.isEnchanted()||base.has(DataComponents.CUSTOM_NAME)||base.has(DataComponents.CUSTOM_DATA))return false;
         return switch(p){
             case MINER -> base.is(Items.DIAMOND_PICKAXE);
             case LUMBERJACK -> base.is(Items.DIAMOND_AXE);
             case FARMER -> base.is(Items.DIAMOND_HOE);
             case FISHER -> base.is(Items.FISHING_ROD);
             case HERBALIST -> base.is(Items.SHEARS);
-            default -> false;
+            case HUNTER -> base.is(Items.BOW);
+            case BREEDER -> base.is(Items.GOLDEN_CARROT);
+            case BLACKSMITH -> base.is(Items.ANVIL);
+            case ARMORER -> base.is(Items.SHIELD);
+            case ALCHEMIST -> base.is(Items.BREWING_STAND);
+            case COOK -> base.is(Items.CAULDRON);
+            case JEWELER -> base.is(Items.SPYGLASS);
+            case ENCHANTER -> base.is(Items.BOOK);
+            case ENGINEER -> base.is(Items.COMPARATOR);
+            case ARCHITECT -> base.is(Items.COMPASS);
         };
     }
     public static void convert(ServerPlayer player,ProfessionalItem gear,ItemStack held){
@@ -93,10 +104,13 @@ public final class ProfessionalTools {
         }catch(IOException ex){player.sendSystemMessage(Component.translatable("emerxld.workshop.unavailable"));}
     }
     public static int activeXpPercent(ServerPlayer player,Profession p,ProfessionProgress progress){
-        ItemStack held=player.getMainHandItem();
-        Definition d=definition(held);
-        if(d==null||d.profession()!=p||progress.level()<d.tier().level())return 0;
-        return d.tier().xpPercent()+CraftSignature.bonus(held);
+        int best=0;
+        for(ItemStack held:List.of(player.getMainHandItem(),player.getOffhandItem())){
+            Definition d=definition(held);
+            if(d!=null&&d.profession()==p&&progress.level()>=d.tier().level())
+                best=Math.max(best,d.tier().xpPercent()+CraftSignature.bonus(held));
+        }
+        return best;
     }
     public static int activeFishingBonus(ServerPlayer player){
         Definition d=definition(player.getMainHandItem());
@@ -105,13 +119,24 @@ public final class ProfessionalTools {
             return ProfileLifecycle.profile(player).get(Profession.FISHER).level()>=d.tier().level()?ToolStats.fishChance(d.tier()):0;
         }catch(IOException ignored){return 0;}
     }
+    public static EquipmentTier activeTier(ServerPlayer player,Profession p,ProfessionProgress progress){
+        EquipmentTier best=null;
+        for(ItemStack held:List.of(player.getMainHandItem(),player.getOffhandItem())){
+            Definition d=definition(held);
+            if(d!=null&&d.profession()==p&&progress.level()>=d.tier().level()
+                &&(best==null||d.tier().ordinal()>best.ordinal()))best=d.tier();
+        }
+        return best;
+    }
     private static void tooltip(ItemTooltipEvent e){
         var d=definition(e.getItemStack());
         if(d==null)return;
         var lines=e.getToolTip();
         lines.add(Component.translatable("emerxld.equipment.requirement",d.profession().label(),d.tier().level()).withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable("emerxld.equipment.xp",d.tier().xpPercent()).withStyle(ChatFormatting.GREEN));
-        lines.add(Component.translatable("emerxld.tools.mainhand").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("emerxld.tools.eitherhand").withStyle(ChatFormatting.GRAY));
+        var effect=SpecialtyEffects.effect(d.profession());
+        if(effect!=SpecialtyEffects.Effect.NONE)lines.add(Component.translatable("emerxld.tools.effect."+effect.id(),SpecialtyEffects.percent(d.tier())).withStyle(ChatFormatting.GREEN));
         if(d.profession()==Profession.FISHER)lines.add(Component.translatable("emerxld.tools.fish",ToolStats.fishChance(d.tier())).withStyle(ChatFormatting.GREEN));
         CraftSignature.appendTooltip(e.getItemStack(),lines);
     }

@@ -30,7 +30,9 @@ public final class CraftSignature {
             default -> 2;
         };
         for(int i=qualityBranch*5;i<qualityBranch*5+5;i++)points+=ranks[i];
-        CraftQuality quality=CraftQuality.values()[QualityRoll.roll(progress.level(),points,player.getRandom().nextDouble())];
+        var toolTier=fr.selii0z.emerxld.equipment.ProfessionalTools.activeTier(player,profession,progress);
+        int qualityBonus=fr.selii0z.emerxld.equipment.SpecialtyEffects.qualityPoints(profession,toolTier);
+        CraftQuality quality=CraftQuality.values()[QualityRoll.roll(progress.level(),Math.min(20,points+qualityBonus),player.getRandom().nextDouble())];
         int max=quality.maxBonus();
         int bonus=max==0?0:Math.max(1,max-2)+player.getRandom().nextInt(Math.min(3,max));
         // Upgrades never downgrade previous quality or bonus.
